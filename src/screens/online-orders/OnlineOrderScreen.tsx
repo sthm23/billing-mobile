@@ -8,9 +8,10 @@ import { canHandleOnlineOrders } from '@/libs/roles';
 import { cn } from '@/libs/utils';
 import { useAuth } from '@/provider/AuthProvider';
 import { formatPhone } from '@/screens/profile/staff/staff-format';
+import { DateRangeSheet, type DateRange } from '@/screens/rental/form/DateRangeSheet';
 import { useConfirmOnlineOrder, useOnlineOrder, type OnlineOrderDetails } from '@/services/telegram-shop';
 import { router } from 'expo-router';
-import { Check, ChevronLeft, CircleAlert, MessageSquareText, Phone, ShieldX, UserRound } from 'lucide-react-native';
+import { CalendarDays, Check, ChevronLeft, CircleAlert, MessageSquareText, Phone, ShieldX, UserRound } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
@@ -19,6 +20,7 @@ import {
   confirmErrorMessage,
   confirmFailure,
   formatDateTime,
+  rentalPeriodText,
   shortageText,
   statusBadge,
   telUrl,
@@ -36,7 +38,7 @@ interface OnlineOrderScreenProps {
  * screens. Everything shown (prices, stock, totals) comes from the backend.
  */
 export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -49,6 +51,9 @@ export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [rejectOpen, setRejectOpen] = useState(false);
+  // Rental: other dates than the customer asked for (the backend checks them on confirm)
+  const [dates, setDates] = useState<DateRange | null>(null);
+  const [datesOpen, setDatesOpen] = useState(false);
   const order = query.data;
 
   // Default warehouse: the working one if it holds everything, else the first that does
@@ -99,9 +104,17 @@ export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
   }
 
   const isNew = order.status === 'NEW';
+  const isRental = order.kind === 'RENTAL';
   const selected = order.warehouses.find((w) => w.id === warehouseId);
   const gone = order.items.filter((item) => !item.available);
-  const canConfirm = isNew && !!selected?.enough && gone.length === 0;
+  // New dates: the shown availability is for the customer's dates, the backend decides on confirm
+  const canConfirm = isNew && !!selected && (selected.enough || (isRental && !!dates)) && gone.length === 0;
+  const askedRange: DateRange | null =
+    order.startDate && order.endDate ? { start: order.startDate, end: order.endDate } : null;
+  const periodText = (range: DateRange | null) =>
+    range
+      ? rentalPeriodText({ startDate: range.start, endDate: range.end, plannedDays: null }, i18n.language, t)
+      : '';
   const money = (value: string) => `${formatMoney(value)} ${t('common.currency')}`;
   const pricesChanged = Number(order.currentTotal) !== Number(order.total);
 
@@ -109,11 +122,23 @@ export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
     if (!warehouseId) return;
     setConfirmError(null);
     confirm.mutate(
-      { id: order.id, warehouseId },
+      {
+        id: order.id,
+        warehouseId,
+        dates: isRental && dates ? { startDate: dates.start, endDate: dates.end } : undefined,
+      },
       {
         onSuccess: (result) => {
           setConfirmOpen(false);
-          toast.show(result.customerNotified ? t('onlineOrders.confirmed') : t('onlineOrders.confirmedNotNotified'));
+          toast.show(
+            result.customerNotified
+              ? t(isRental ? 'onlineOrders.confirmedRental' : 'onlineOrders.confirmed')
+              : t('onlineOrders.confirmedNotNotified')
+          );
+          if (isRental && result.rentalId) {
+            router.push({ pathname: '/(tabs)/(rentals)/[id]', params: { id: result.rentalId } });
+            return;
+          }
           router.push({ pathname: '/(tabs)/(orders)/[id]', params: { id: result.orderId } });
         },
         onError: (error) => {
@@ -179,13 +204,51 @@ export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
           </View>
         </View>
 
+        {isRental ? (
+          <View className="bg-card rounded-2xl p-4 gap-3">
+            <View className="flex-row items-center gap-2">
+              <CalendarDays size={16} color={colors.soft} strokeWidth={2} />
+              <Text className="flex-1 font-onest-bold text-[15px] text-ink">{t('onlineOrders.periodTitle')}</Text>
+            </View>
+            <Text className="font-onest-semibold text-[15px] text-ink">{rentalPeriodText(order, i18n.language, t)}</Text>
+            {isNew ? (
+              <>
+                {dates ? (
+                  <View className="bg-warn-bg rounded-xl px-3.5 py-3">
+                    <Text className="font-onest-semibold text-[13px] leading-[18px] text-warn-fg">
+                      {t('onlineOrders.datesChanged', { period: periodText(dates) })}
+                    </Text>
+                  </View>
+                ) : null}
+                <View className="flex-row gap-2">
+                  <Button variant="secondary" className="flex-1" onPress={() => setDatesOpen(true)}>
+                    {t('onlineOrders.changeDates')}
+                  </Button>
+                  {dates ? (
+                    <Button variant="ghost" onPress={() => setDates(null)}>
+                      {t('onlineOrders.resetDates')}
+                    </Button>
+                  ) : null}
+                </View>
+              </>
+            ) : null}
+            <Text className="font-onest text-xs leading-4 text-muted">{t('onlineOrders.rentalNote')}</Text>
+          </View>
+        ) : null}
+
         <View className="bg-card rounded-2xl px-4 py-2">
           <Text className="font-onest-bold text-[15px] text-ink pt-2 pb-1">{t('onlineOrders.itemsTitle')}</Text>
           {order.items.map((item, index) => (
             <View key={item.variantId} className={cn('py-3 gap-1', index > 0 && 'border-t border-line')}>
               <View className="flex-row items-start gap-2">
                 <Text className="flex-1 min-w-0 font-onest-semibold text-[15px] text-ink">{item.label}</Text>
-                {!item.available ? <StatusBadge label={t('onlineOrders.unavailable')} tone="err" size="sm" /> : null}
+                {!item.available ? (
+                  <StatusBadge
+                    label={t(isRental ? 'onlineOrders.unavailableRental' : 'onlineOrders.unavailable')}
+                    tone="err"
+                    size="sm"
+                  />
+                ) : null}
               </View>
               <Text className="font-onest text-[13px] text-muted tabular-nums">
                 {item.quantity} × {money(item.priceAtRequest)}
@@ -215,12 +278,14 @@ export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
 
         {isNew ? (
           <>
-            <WarehousePicker order={order} selectedId={warehouseId} onSelect={setWarehouseId} />
+            <WarehousePicker order={order} selectedId={warehouseId} onSelect={setWarehouseId} rental={isRental} />
 
             {gone.length > 0 ? (
               <View className="bg-err-bg rounded-xl px-4 py-3" accessibilityRole="alert">
                 <Text className="font-onest-semibold text-[13px] leading-[18px] text-err-fg">
-                  {t('onlineOrders.unavailableItems', { items: gone.map((item) => item.label).join(', ') })}
+                  {t(isRental ? 'onlineOrders.unavailableItemsRental' : 'onlineOrders.unavailableItems', {
+                    items: gone.map((item) => item.label).join(', '),
+                  })}
                 </Text>
               </View>
             ) : null}
@@ -243,12 +308,32 @@ export function OnlineOrderScreen({ id }: OnlineOrderScreenProps) {
         isOpen={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title={t('onlineOrders.confirmTitle', { number: order.number })}
-        message={t('onlineOrders.confirmText', { warehouse: selected?.name ?? '' })}
+        message={
+          isRental
+            ? t('onlineOrders.confirmTextRental', {
+                warehouse: selected?.name ?? '',
+                start: dates?.start ?? order.startDate ?? '',
+                end: dates?.end ?? order.endDate ?? '',
+              })
+            : t('onlineOrders.confirmText', { warehouse: selected?.name ?? '' })
+        }
         confirmLabel={t('onlineOrders.confirm')}
         loading={confirm.isPending}
         error={confirmError}
         onConfirm={submitConfirm}
       />
+      {isRental ? (
+        <DateRangeSheet
+          isOpen={datesOpen}
+          value={dates ?? askedRange}
+          onClose={() => setDatesOpen(false)}
+          onChange={(range) => {
+            setDates(range);
+            setDatesOpen(false);
+            setConfirmError(null);
+          }}
+        />
+      ) : null}
       <RejectOnlineOrderSheet
         id={order.id}
         number={order.number}
@@ -265,10 +350,12 @@ function WarehousePicker({
   order,
   selectedId,
   onSelect,
+  rental,
 }: {
   order: OnlineOrderDetails;
   selectedId: string | undefined;
   onSelect: (id: string) => void;
+  rental: boolean;
 }) {
   const { t } = useTranslation();
   const colors = useTheme();
@@ -276,7 +363,7 @@ function WarehousePicker({
 
   return (
     <View className="bg-card rounded-2xl p-4 gap-3">
-      <Text className="font-onest-bold text-[15px] text-ink">{t('onlineOrders.warehouseTitle')}</Text>
+      <Text className="font-onest-bold text-[15px] text-ink">{t(rental ? 'onlineOrders.warehouseTitleRental' : 'onlineOrders.warehouseTitle')}</Text>
       {order.warehouses.length === 0 ? (
         <Text className="font-onest text-sm text-muted">{t('onlineOrders.warehouseNone')}</Text>
       ) : (
@@ -307,7 +394,11 @@ function WarehousePicker({
                   {warehouse.name}
                 </Text>
                 <StatusBadge
-                  label={warehouse.enough ? t('onlineOrders.warehouseEnough') : t('onlineOrders.warehouseShort')}
+                  label={
+                    warehouse.enough
+                      ? t(rental ? 'onlineOrders.warehouseEnoughRental' : 'onlineOrders.warehouseEnough')
+                      : t(rental ? 'onlineOrders.warehouseShortRental' : 'onlineOrders.warehouseShort')
+                  }
                   tone={warehouse.enough ? 'ok' : 'err'}
                   size="sm"
                 />
@@ -321,10 +412,12 @@ function WarehousePicker({
         <View className="bg-err-bg rounded-xl px-3.5 py-3 gap-1.5">
           {selected.shortages.map((line) => (
             <Text key={line.variantId} className="font-onest-semibold text-[13px] leading-[18px] text-err-fg">
-              {shortageText(line, t)}
+              {shortageText(line, t, rental)}
             </Text>
           ))}
-          <Text className="font-onest text-xs leading-4 text-err-fg">{t('onlineOrders.warehouseHint')}</Text>
+          <Text className="font-onest text-xs leading-4 text-err-fg">
+            {t(rental ? 'onlineOrders.warehouseHintRental' : 'onlineOrders.warehouseHint')}
+          </Text>
         </View>
       ) : null}
     </View>
@@ -346,7 +439,9 @@ function HandledBlock({ order }: { order: OnlineOrderDetails }) {
     <View className="bg-card rounded-2xl p-4 gap-3">
       <View className="gap-1">
         <Text className="font-onest-bold text-[15px] text-ink">
-          {confirmed ? t('onlineOrders.orderCreated') : t('onlineOrders.statusREJECTED')}
+          {confirmed
+            ? t(order.kind === 'RENTAL' ? 'onlineOrders.bookingCreated' : 'onlineOrders.orderCreated')
+            : t('onlineOrders.statusREJECTED')}
         </Text>
         {handled ? <Text className="font-onest text-[13px] text-muted">{handled}</Text> : null}
         {!confirmed && order.rejectReason ? (
@@ -355,7 +450,17 @@ function HandledBlock({ order }: { order: OnlineOrderDetails }) {
           </Text>
         ) : null}
       </View>
-      {confirmed && order.orderId ? (
+      {confirmed && order.kind === 'RENTAL' && order.rentalId ? (
+        <Button
+          size="lg"
+          full
+          onPress={() =>
+            router.push({ pathname: '/(tabs)/(rentals)/[id]', params: { id: order.rentalId as string } })
+          }
+        >
+          {t('onlineOrders.openBooking')}
+        </Button>
+      ) : confirmed && order.kind !== 'RENTAL' && order.orderId ? (
         <Button
           size="lg"
           full

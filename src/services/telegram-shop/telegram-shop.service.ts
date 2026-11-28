@@ -1,5 +1,6 @@
 import { api } from '@/api/axios-instance'
 import type {
+  ConfirmDates,
   ConfirmedOnlineOrder,
   ConnectBotInput,
   NotifyLink,
@@ -55,8 +56,15 @@ export const telegramShopService = {
   },
 
   /** POST /online-orders/:id/confirm — creates the customer and a sale order (HOLD, channel ONLINE) on the warehouse. */
-  confirmOnlineOrder: async (id: string, warehouseId: string): Promise<ConfirmedOnlineOrder> => {
-    const response = await api.post<ConfirmedOnlineOrder>(`${ONLINE_ORDERS_URL}/${id}/confirm`, { warehouseId })
+  confirmOnlineOrder: async (
+    id: string,
+    warehouseId: string,
+    dates?: ConfirmDates,
+  ): Promise<ConfirmedOnlineOrder> => {
+    const response = await api.post<ConfirmedOnlineOrder>(`${ONLINE_ORDERS_URL}/${id}/confirm`, {
+      warehouseId,
+      ...dates,
+    })
     return response.data
   },
 

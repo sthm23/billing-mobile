@@ -39,10 +39,18 @@ export type OnlineOrderStatus = 'NEW' | 'CONFIRMED' | 'REJECTED'
 
 export const ONLINE_ORDER_STATUSES: OnlineOrderStatus[] = ['NEW', 'CONFIRMED', 'REJECTED']
 
+export type OnlineOrderKind = 'SALE' | 'RENTAL'
+
 export interface OnlineOrderListItem {
   id: string
   number: number
   status: OnlineOrderStatus
+  /** RENTAL: a booking request with dates; its prices are per period */
+  kind: OnlineOrderKind
+  /** Rental only: salon dates YYYY-MM-DD and priced days (otherwise null) */
+  startDate: string | null
+  endDate: string | null
+  plannedDays: number | null
   fullName: string
   phone: string
   /** Region code and its (Russian) name; the district is free text */
@@ -52,7 +60,7 @@ export interface OnlineOrderListItem {
   comment: string | null
   createdAt: string
   handledAt: string | null
-  /** The sale order created on confirmation */
+  /** The sale order (rental: the booking's order) created on confirmation */
   orderId: string | null
   itemsCount: number
   /** Decimal string: at the prices the customer saw */
@@ -90,14 +98,14 @@ export interface OnlineOrderItem {
   priceAtRequest: string
   currentPrice: string
   imageUrl: string | null
-  /** Still for sale (not archived, sale not switched off) */
+  /** Still for sale / for rent (not archived, the mode not switched off) */
   available: boolean
 }
 
 export interface WarehouseAvailability {
   id: string
   name: string
-  /** Holds every line in the requested quantity */
+  /** Holds every line in the requested quantity (rental: free on the requested dates) */
   enough: boolean
   shortages: StockShortage[]
 }
@@ -108,6 +116,8 @@ export interface OnlineOrderDetails extends OnlineOrderListItem {
   handledBy: string | null
   /** NEW: the customer already in the system with this phone; later: the linked customer */
   customer: { id: string; fullName: string } | null
+  /** Confirmed rental request: the booking it became */
+  rentalId: string | null
   items: OnlineOrderItem[]
   currentTotal: string
   /** NEW only: the employee's warehouses and whether each can fill the request */
@@ -116,6 +126,8 @@ export interface OnlineOrderDetails extends OnlineOrderListItem {
 
 export interface ConfirmedOnlineOrder {
   orderId: string
+  /** Rental request: the booking created */
+  rentalId?: string
   customerId: string
   customerCreated: boolean
   /** false: the customer could not be written to (never started / blocked the bot): call them */
@@ -126,6 +138,14 @@ export interface ConfirmedOnlineOrder {
 export const INSUFFICIENT_STOCK = 'INSUFFICIENT_STOCK'
 export const ITEMS_UNAVAILABLE = 'ITEMS_UNAVAILABLE'
 export const ONLINE_ORDER_ALREADY_HANDLED = 'ONLINE_ORDER_ALREADY_HANDLED'
+/** Rental confirm: the dates are busy on the chosen warehouse (409); the request stays new */
+export const RENTAL_NOT_AVAILABLE = 'NOT_AVAILABLE'
+
+/** Other dates the employee gives when confirming a rental request */
+export interface ConfirmDates {
+  startDate: string
+  endDate: string
+}
 
 /** Body of a failed confirm: NestJS puts the object it threw there */
 export interface ConfirmErrorBody {

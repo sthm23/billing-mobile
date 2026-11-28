@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatDateTime, statusBadge } from './online-order-format';
+import { formatDateTime, rentalPeriodText, statusBadge } from './online-order-format';
 
 /**
  * Profile → «Онлайн-заявки» (owner, manager, seller): requests customers sent from the
@@ -23,7 +23,7 @@ import { formatDateTime, statusBadge } from './online-order-format';
  * the card. Counters come from the backend.
  */
 export function OnlineOrdersScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const allowed = canHandleOnlineOrders(user);
@@ -64,7 +64,11 @@ export function OnlineOrdersScreen() {
     );
   }
 
-  const meta = (item: OnlineOrderListItem) => [formatDateTime(item.createdAt), item.regionName].join(' · ');
+  // A rental request shows the dates it asks for instead of the region
+  const meta = (item: OnlineOrderListItem) =>
+    [formatDateTime(item.createdAt), item.kind === 'RENTAL' ? rentalPeriodText(item, i18n.language, t) : item.regionName]
+      .filter(Boolean)
+      .join(' · ');
 
   return (
     <View className="flex-1 bg-bg">
@@ -82,6 +86,7 @@ export function OnlineOrdersScreen() {
               lead={`#${item.number}`}
               title={item.fullName}
               subtitle={meta(item)}
+              tag={item.kind === 'RENTAL' ? t('onlineOrders.kindRENTAL') : undefined}
               amount={item.total}
               badge={statusBadge(item.status, t)}
               highlight={item.status === 'NEW'}
