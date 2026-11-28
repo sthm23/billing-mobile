@@ -5,10 +5,12 @@ import {
   INSUFFICIENT_STOCK,
   ITEMS_UNAVAILABLE,
   ONLINE_ORDER_ALREADY_HANDLED,
+  RENTAL_NOT_AVAILABLE,
   type ConfirmErrorBody,
   type OnlineOrderStatus,
   type StockShortage,
 } from '@/services/telegram-shop';
+import { formatLocalDay } from '@/screens/rental/rental-format';
 import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
 
@@ -34,8 +36,8 @@ export function telUrl(phone: string): string {
 }
 
 /** «Strapela 6: нужно 2, есть 1» */
-export function shortageText(line: Partial<StockShortage>, t: TFunction): string {
-  return t('onlineOrders.shortage', {
+export function shortageText(line: Partial<StockShortage>, t: TFunction, rental = false): string {
+  return t(rental ? 'onlineOrders.shortageRental' : 'onlineOrders.shortage', {
     label: line.label ?? '',
     requested: line.requested ?? 0,
     available: line.available ?? 0,
@@ -43,7 +45,19 @@ export function shortageText(line: Partial<StockShortage>, t: TFunction): string
 }
 
 /** What kind of failure the confirm call reported (UX only: the backend decided). */
-export type ConfirmFailure = 'already-handled' | 'stock' | 'items' | 'other';
+export type ConfirmFailure = 'already-handled' | 'stock' | 'items' | 'busy' | 'other';
+
+/** «14 мая – 17 мая · 3 дн.» of a rental request (days come from the backend). */
+export function rentalPeriodText(
+  item: { startDate: string | null; endDate: string | null; plannedDays: number | null },
+  language: string,
+  t: TFunction
+): string {
+  if (!item.startDate || !item.endDate) return '';
+  const range = `${formatLocalDay(item.startDate, language)} – ${formatLocalDay(item.endDate, language)}`;
+
+  return item.plannedDays ? `${range} · ${t('onlineOrders.days', { count: item.plannedDays })}` : range;
+}
 
 export function confirmErrorBody(error: unknown): ConfirmErrorBody | undefined {
   return isAxiosError<ConfirmErrorBody>(error) ? error.response?.data : undefined;
@@ -57,6 +71,8 @@ export function confirmFailure(error: unknown): ConfirmFailure {
       return 'stock';
     case ITEMS_UNAVAILABLE:
       return 'items';
+    case RENTAL_NOT_AVAILABLE:
+      return 'busy';
     default:
       return 'other';
   }
@@ -67,6 +83,7 @@ export function confirmErrorMessage(error: unknown, t: TFunction): string {
   const body = confirmErrorBody(error);
   const failure = confirmFailure(error);
   if (failure === 'already-handled') return t('onlineOrders.alreadyHandled');
+  if (failure === 'busy') return t('onlineOrders.rentalBusy');
   if (failure === 'stock' && body?.lines?.length) {
     return [t('onlineOrders.stockFailed'), ...body.lines.map((line) => shortageText(line, t))].join('\n');
   }

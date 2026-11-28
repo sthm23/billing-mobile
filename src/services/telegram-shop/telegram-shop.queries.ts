@@ -1,6 +1,7 @@
 import { cashboxQueryKeys } from '@/services/cashbox/cashbox.queries'
 import { customerQueryKeys } from '@/services/customer/customer.queries'
 import { orderQueryKeys } from '@/services/order/order.queries'
+import { rentalQueryKeys } from '@/services/rental/rental.queries'
 import {
   useInfiniteQuery,
   useMutation,
@@ -14,6 +15,7 @@ import {
 import type { AxiosError } from 'axios'
 import { telegramShopService } from './telegram-shop.service'
 import type {
+  ConfirmDates,
   ConfirmedOnlineOrder,
   ConfirmErrorBody,
   ConnectBotInput,
@@ -109,18 +111,19 @@ export const useOnlineOrder = (id: string | undefined): UseQueryResult<OnlineOrd
   })
 
 /**
- * Confirms a request: the backend creates the customer and a sale order. Refreshes
+ * Confirms a request: the backend creates the customer and a sale order (rental request:
+ * a booking, optionally on other `dates`; busy dates → 409 and the request stays new). Refreshes
  * the requests, orders, customers and cashboxes (an owner / manager gets one opened).
  */
 export const useConfirmOnlineOrder = (): UseMutationResult<
   ConfirmedOnlineOrder,
   AxiosError<ConfirmErrorBody>,
-  { id: string; warehouseId: string }
+  { id: string; warehouseId: string; dates?: ConfirmDates }
 > => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, warehouseId }) => telegramShopService.confirmOnlineOrder(id, warehouseId),
+    mutationFn: ({ id, warehouseId, dates }) => telegramShopService.confirmOnlineOrder(id, warehouseId, dates),
     // Also after a failure: «already handled» means what is on screen is stale
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: onlineOrderQueryKeys.all() })
@@ -129,6 +132,8 @@ export const useConfirmOnlineOrder = (): UseMutationResult<
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.all() })
       queryClient.invalidateQueries({ queryKey: customerQueryKeys.all() })
       queryClient.invalidateQueries({ queryKey: cashboxQueryKeys.all() })
+      // A rental request became a booking
+      queryClient.invalidateQueries({ queryKey: rentalQueryKeys.all() })
     },
   })
 }
