@@ -6,7 +6,8 @@ import { getApiErrorMessage } from '@/libs/api-error';
 import { canLowerPrice, hasOrderAssistant } from '@/libs/roles';
 import { cn } from '@/libs/utils';
 import { useAuth } from '@/provider/AuthProvider';
-import { useSaveOrder } from '@/services/order/order.queries';
+import { ConfirmSheet } from '@/components/common';
+import { useCancelOrder, useSaveOrder } from '@/services/order/order.queries';
 import { OrderChannel, type OrderDetail } from '@/services/order/order.type';
 import { router } from 'expo-router';
 import {
@@ -51,6 +52,9 @@ export function OrderCartScreen({ order, startScan, keepCart }: OrderCartScreenP
   const cart = useCart();
   const working = useWorkingWarehouse();
   const saveOrder = useSaveOrder();
+  const cancelOrder = useCancelOrder();
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [priceKey, setPriceKey] = useState<string | null>(null);
   const [customerOpen, setCustomerOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -149,6 +153,22 @@ export function OrderCartScreen({ order, startScan, keepCart }: OrderCartScreenP
         onError: (err) => setError(getApiErrorMessage(err, t('sale.cart.saveFailed'))),
       }
     );
+  };
+
+  // Only a saved (CREATED / HOLD) order can be cancelled; the backend refuses a paid one
+  const cancelId = order?.id;
+  const handleCancel = () => {
+    if (!cancelId) return;
+    setCancelError(null);
+    cancelOrder.mutate(cancelId, {
+      onSuccess: () => {
+        setCancelOpen(false);
+        cartStore.startNew(working.warehouseId);
+        toast.show(t('sale.cart.cancelDone'), 'success');
+        router.back();
+      },
+      onError: (err) => setCancelError(getApiErrorMessage(err, t('sale.cart.cancelFailed'))),
+    });
   };
 
   return (
@@ -347,6 +367,19 @@ export function OrderCartScreen({ order, startScan, keepCart }: OrderCartScreenP
             {t('sale.cart.pay')}
           </Button>
         </View>
+        {cancelId ? (
+          <Pressable
+            onPress={() => {
+              setCancelError(null);
+              setCancelOpen(true);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t('sale.cart.cancelOrder')}
+            className="items-center justify-center h-9"
+          >
+            <Text className="font-onest-semibold text-sm text-hero-err">{t('sale.cart.cancelOrder')}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <PriceSheet
@@ -376,6 +409,19 @@ export function OrderCartScreen({ order, startScan, keepCart }: OrderCartScreenP
           cartStore.clearDiscount();
           setDiscountOpen(false);
         }}
+      />
+
+      <ConfirmSheet
+        isOpen={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        title={t('sale.cart.cancelTitle')}
+        message={t('sale.cart.cancelText')}
+        confirmLabel={t('sale.cart.cancelConfirm')}
+        cancelLabel={t('sale.cart.cancelKeep')}
+        tone="danger"
+        loading={cancelOrder.isPending}
+        error={cancelError}
+        onConfirm={handleCancel}
       />
 
       <VoiceInputSheet

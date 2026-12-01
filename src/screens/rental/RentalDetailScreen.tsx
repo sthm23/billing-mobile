@@ -579,6 +579,9 @@ function CollateralCard({ rental }: { rental: RentalDetail }) {
           ) : null}
         </View>
       ))}
+      {rental.status === RentalStatus.CANCELLED && held.length > 0 ? (
+        <Text className="font-onest text-xs text-warn-fg text-center">{t('rental.collateral.cancelledHint')}</Text>
+      ) : null}
       {held.length === 1 || (held.length > 1 && !canReturn) ? (
         <>
           <Button
