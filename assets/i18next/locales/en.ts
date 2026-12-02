@@ -436,6 +436,49 @@ const en = {
       "done": "Warehouse added"
     }
   },
+  "ownerStart": {
+    "welcome": "Welcome, {{name}}",
+    "storeLine": "Store «{{store}}» · Owner",
+    "later": "Later",
+    "noAccess": "This section is for the store owner",
+    "heroLabel": "Store setup",
+    "heroDone": "The store is ready",
+    "ofSteps": "of {{total}} steps",
+    "eta": "≈ {{minutes}} min",
+    "etaDone": "Done",
+    "heroText": "Go through the steps in order — then your staff can start selling.",
+    "heroTextDone": "Everything is set up. Staff can sign in and take orders.",
+    "steps": {
+      "warehouse": {
+        "title": "Warehouse",
+        "todo": "Pick the working warehouse in Profile",
+        "done": "Working warehouse picked",
+        "cta": "Pick a warehouse"
+      },
+      "cashbox": {
+        "title": "Cashbox",
+        "todo": "Open a cashbox to accept payments",
+        "done": "A cashbox has been opened",
+        "cta": "Open a cashbox"
+      },
+      "staff": {
+        "title": "Staff",
+        "todo": "Sellers, cashiers and managers with their own logins",
+        "done": "Employees added: {{count}}",
+        "cta": "Add an employee"
+      },
+      "products": {
+        "title": "Products",
+        "todo": "Add products by hand",
+        "done": "Products in the catalog: {{count}}",
+        "cta": "Add a product"
+      }
+    },
+    "startSelling": "Start selling",
+    "footer": "The checklist stays in Profile until every step is done",
+    "cardTitle": "Store setup",
+    "cardSubtitle": "{{done}} of {{total}} steps done"
+  },
   "adminApplications": {
     "title": "Applications",
     "subtitle": "Waiting for a decision: {{count}}",
@@ -1049,6 +1092,7 @@ const en = {
     "loginButton": "Login",
     "signUp": "Sign up",
     "signUptext": "Don't have an account?",
+    "signUpLink": "Register",
     "termsAgreement": "By clicking continue, you agree to our {{termsOfService}} and {{privacyPolicy}}.",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
@@ -1200,18 +1244,6 @@ const en = {
         "setupSub": "Warehouses, employees and products"
       }
     }
-  },
-  "signUp": {
-    "title": "Create your account",
-    "subTitle": "Enter your email below to create your account",
-    "name": "Full Name",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm Password",
-    "passwordRequirement": "Must be at least 8 characters long.",
-    "create": "Create Account",
-    "signin": "Sign in",
-    "signinText": "Already have an account?"
   },
   "product": {
     "deleteProduct": "Move to archive",

@@ -58,11 +58,15 @@ export function getModeForGlueStack(themeMode: ThemeMode): ModeType {
 export function applyThemeMode(mode: ThemeMode): void {
   if (Platform.OS === 'web') {
     // react-native-web has no Appearance.setColorScheme: global.css switches the
-    // tokens by a `dark` / `light` class on <html>; no class = follow the system.
+    // tokens by a `dark` / `light` class on <html>.
     if (typeof document !== 'undefined') {
       const root = document.documentElement;
       root.classList.remove(ThemeMode.DARK, ThemeMode.LIGHT);
-      if (mode !== ThemeMode.AUTO) root.classList.add(mode);
+      // «system» also gets a class (the OS scheme resolved now): the JS palette follows the same
+      // value, so tokens and icon colours cannot disagree (the root layout keeps it in sync)
+      const systemDark =
+        typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+      root.classList.add(mode === ThemeMode.AUTO ? (systemDark ? ThemeMode.DARK : ThemeMode.LIGHT) : mode);
     }
     return;
   }

@@ -21,7 +21,7 @@ import { useOnlineOrderCounts, useTelegramShop } from "@/services/telegram-shop"
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { openBrowserAsync } from "expo-web-browser";
-import { Bot, ChartColumn, HandCoins, ShoppingBag, Store, UserRoundX, UsersRound } from "lucide-react-native";
+import { Bot, ChartColumn, HandCoins, ListChecks, ShoppingBag, Store, UserRoundX, UsersRound } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useCallback } from "react";
 import { ScrollView, View } from "react-native";
@@ -29,6 +29,7 @@ import LogoutButton from "./LogoutButton";
 import ProfileCard from "./ProfileCard";
 import SettingItems from "./SettingItems";
 import { WorkingWarehouseCard } from "./WorkingWarehouseCard";
+import { OWNER_START_STEPS, useOwnerStart } from "@/screens/owner-start/use-owner-start";
 
 // Static pages in billing_ui/public; Russian is the default version.
 const PRIVACY_POLICY_URLS: Record<string, string> = {
@@ -50,6 +51,7 @@ const MobileProfilePage = () => {
   const storeCounts = useAdminStoreCounts(admin);
   const storeMode = useStoreMode();
   const working = useWorkingWarehouse();
+  const ownerStart = useOwnerStart();
   const staffList = useStaffList(
     { warehouseId: working.warehouseId },
     { enabled: user?.role === UserRole.OWNER && working.isReady }
@@ -68,6 +70,7 @@ const MobileProfilePage = () => {
   const { refetch: refetchStaff } = staffList;
   const { refetch: refetchOnlineCounts } = onlineCounts;
   const { refetch: refetchTelegramShop } = telegramShop;
+  const { refetch: refetchOwnerStart, enabled: ownerStartEnabled } = ownerStart;
   // Pull to refresh: the profile itself (GET /auth/me — also checks the session:
   // an expired one goes through /refresh or back to the login screen) plus the
   // counters on the cards of this role.
@@ -78,8 +81,11 @@ const MobileProfilePage = () => {
       user?.role === UserRole.OWNER && working.isReady ? refetchStaff() : undefined,
       showOnlineOrders ? refetchOnlineCounts() : undefined,
       showTelegramShop ? refetchTelegramShop() : undefined,
+      ownerStartEnabled ? refetchOwnerStart() : undefined,
     ]);
   }, [
+    ownerStartEnabled,
+    refetchOwnerStart,
     refreshUser,
     admin,
     refetchStoreCounts,
@@ -123,6 +129,20 @@ const MobileProfilePage = () => {
       ) : (
         <WorkingWarehouseCard />
       )}
+      {/* The owner's first-login checklist stays here until every step is done */}
+      {ownerStart.enabled && ownerStart.ready && !ownerStart.complete ? (
+        <ListCard
+          leading={
+            <View className="w-11 h-11 rounded-[14px] bg-accent items-center justify-center">
+              <ListChecks size={20} color={colors.onAccent} strokeWidth={2} />
+            </View>
+          }
+          title={t('ownerStart.cardTitle')}
+          subtitle={t('ownerStart.cardSubtitle', { done: ownerStart.doneCount, total: OWNER_START_STEPS })}
+          highlight
+          onPress={() => router.push('/(tabs)/(profile)/start')}
+        />
+      ) : null}
       {/* Requests customers sent from the store's Telegram shop (paid service) */}
       {showOnlineOrders ? (
         <ListCard

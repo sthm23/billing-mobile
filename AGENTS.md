@@ -93,7 +93,7 @@ billing-mobile/
     ├── global.css                # Tailwind v4 config: STHM tokens, radius, fonts, type-* utilities
     ├── hooks/                    # use-theme, use-theme-control, use-debounce
     ├── icons/                    # CustomIcon (SF Symbols / Material Symbols via <Host>)
-    ├── libs/                     # cn() (utils.ts), product-utils.ts, date.ts, due-date.ts (repay-by quick picks), roles.ts (isAdmin, isStoreSuspended, canAddCategory, canCreateProduct, canProcessReturns, canOpenCashbox, cashboxRights, canSeeDashboard, …), product-image.ts (pick / compress / presigned upload), category.ts (categoryLabel), attribute.ts (attributeLabel, attributeTitle, unitLabel, attributeHasName), application-storage.ts (saved store application: `applicationStore`, `useSavedApplication()`)
+    ├── libs/                     # cn() (utils.ts), product-utils.ts, date.ts, due-date.ts (repay-by quick picks), roles.ts (isAdmin, isStoreSuspended, canAddCategory, canCreateProduct, canProcessReturns, canOpenCashbox, cashboxRights, canSeeDashboard, …), product-image.ts (pick / compress / presigned upload), category.ts (categoryLabel), attribute.ts (attributeLabel, attributeTitle, unitLabel, attributeHasName), application-storage.ts (saved store application: `applicationStore`, `useSavedApplication()`), owner-start-storage.ts («Позже» flag of the owner checklist)
     ├── models/                   # API types (app, auth, order, payment, product, store, user)
     ├── provider/AuthProvider.tsx # Auth context
     └── services/                 # API services + React Query hooks (auth, cashbox, debt, order, product, category, admin-store, admin-store-application, store-application, …)
@@ -137,7 +137,7 @@ Expo Router `Tabs` with a custom `tabBar`: **`BottomNav`** (`src/components/navi
 | `(orders)` | `index`, `[id]`, `create`, `search` (`?pick&q` — picker mode for the order assistant), `voice`, `scan`, `pay/[id]`, `debt-pay` (`?customerId&id`), `return/[id]` | `OrderPage`, `OrderDetailScreen` (CREATED/HOLD → `OrderCartScreen` for owner/manager or the order's cashier; someone else's CREATED/HOLD, sold / cancelled → `OrderViewScreen`), `OrderCartScreen` (new order), `OrderSearchScreen`, `VoiceReviewScreen` (order assistant), `ScanScreen` (full-screen modal), `OrderPayScreen`, `DebtPayScreen` (kind ORDER), `OrderReturnScreen` (see «Order view + return») |
 | `(rentals)` | `index`, `[id]`, `create`, `edit/[id]`, `pay/[id]` (`?created=1`), `issue/[id]`, `return/[id]`, `calendar`; `create?productId&variantId[&startDate&endDate]` — booking started from an item card (with its dates) | Rental mode only (see «Rental» below). `RentalListScreen`, `RentalDetailScreen`, `RentalFormScreen` (new / edit / preset item), `RentalPayScreen` (`pay`, and `mode="issue"` for `issue/[id]`), `RentalReturnScreen`, `RentalCalendarScreen` |
 | `(cashbox)` | `index`, `[id]` | `CashboxListPage`, `CashboxDetailsPage` |
-| `(profile)` | `index`, `staff/index`, `staff/create`, `staff/[id]`, `staff/edit/[id]`, `settings`, `store-settings`, `debtors/index`, `debtors/new`, `debtors/[customerId]`, `debtors/pay` (`?customerId&kind&id`), `dashboard`, `shops/index`, `shops/new` (`?applicationId` = approve an application), `shops/application/[id]`, `shops/[id]/index`, `shops/[id]/staff`, `shops/[id]/brands`, `shops/[id]/attributes`, `telegram-shop`, `online-orders/index`, `online-orders/[id]` | `MobileProfilePage`, `StaffListScreen` / `CreateStaffScreen` / `StaffCardScreen` / `StaffEditScreen` (OWNER only, see «Staff»), `ComingSoonScreen`, `StoreSettingsScreen` (store modes, OWNER only), `DebtorsScreen`, `DebtNewScreen` (OWNER/MANAGER/admin), `DebtorScreen`, `DebtPayScreen`, `DashboardScreen` (OWNER only, see «Owner dashboard»), `AdminShopsScreen` / `AdminShopNewScreen` / `AdminShopScreen` / `AdminShopStaffScreen` / `AdminApplicationScreen` (platform ADMIN only, see «Admin stores»), `TelegramShopScreen` (OWNER, see «Telegram shop (owner)»), `OnlineOrdersScreen` / `OnlineOrderScreen` (OWNER / MANAGER / SELLER, see «Online requests») |
+| `(profile)` | `index`, `staff/index`, `staff/create`, `staff/[id]`, `staff/edit/[id]`, `settings`, `store-settings`, `debtors/index`, `debtors/new`, `debtors/[customerId]`, `debtors/pay` (`?customerId&kind&id`), `dashboard`, `start`, `shops/index`, `shops/new` (`?applicationId` = approve an application), `shops/application/[id]`, `shops/[id]/index`, `shops/[id]/staff`, `shops/[id]/brands`, `shops/[id]/attributes`, `telegram-shop`, `online-orders/index`, `online-orders/[id]` | `MobileProfilePage`, `StaffListScreen` / `CreateStaffScreen` / `StaffCardScreen` / `StaffEditScreen` (OWNER only, see «Staff»), `ComingSoonScreen`, `StoreSettingsScreen` (store modes, OWNER only), `DebtorsScreen`, `DebtNewScreen` (OWNER/MANAGER/admin), `DebtorScreen`, `DebtPayScreen`, `DashboardScreen` (OWNER only, see «Owner dashboard»), `OwnerStartScreen` (OWNER only, see «Owner start»), `AdminShopsScreen` / `AdminShopNewScreen` / `AdminShopScreen` / `AdminShopStaffScreen` / `AdminApplicationScreen` (platform ADMIN only, see «Admin stores»), `TelegramShopScreen` (OWNER, see «Telegram shop (owner)»), `OnlineOrdersScreen` / `OnlineOrderScreen` (OWNER / MANAGER / SELLER, see «Online requests») |
 
 Unbuilt features use `ComingSoonScreen` (routes) or a **disabled** button — never a button that silently does nothing.
 
@@ -217,6 +217,8 @@ Full rules: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md). Design source: STHM design
 
 `src/hooks/use-theme-control.ts`: `ThemeMode` (`light` | `dark` | `system`), stored under `sthm23-theme-mode`, applied with `Appearance.setColorScheme`. `useThemeControl()` gives `{ themeMode, setThemeMode }`. NativeWind follows the color scheme automatically.
 
+**Web (2026-12-02)**: the root layout (`app/_layout.tsx`) and `applyThemeMode` always write the resolved `dark` / `light` class to `<html>`, also in «system» mode, so the CSS tokens and the JS palette (`useTheme()`, icon colours) cannot disagree (symptom was invisible icons in Profile when JS was dark and CSS light). Do not drop the class in «system» mode.
+
 ---
 
 ## UI Components
@@ -273,7 +275,7 @@ import { Sheet, SheetScrollView } from '@/components/base/Sheet';
 - `BASE_URL`: `EXPO_PUBLIC_API_URL` (build-time, e.g. `.env.local`) if set; otherwise `__DEV__` → LAN dev server (`http://<lan-ip>:4000/api`, `localhost` for web), release → `https://sthm23.uz/api` on native and relative `/api` on web (the web build is served by the same nginx as the API — same-origin refresh cookie, no CORS).
 - **Expo web release** (replaces the Angular `billing_ui`): `npm run build:web` (`expo export --platform web`, `app.json` `web.output: "single"` → SPA, one `index.html`) → `dist/`. `public/` (Play Market `privacy*.html`, `delete-account*.html`) is copied into `dist/` as is; nginx needs `try_files $uri $uri.html $uri/ /index.html`. Deploy: `.github/workflows/deploy.yml` on push to `main` builds in GitHub Actions (the server is too slow for Metro), uploads `dist` as `/var/www/billing-mobile/release.tgz` and pipes `deploy.sh` into `ssh … bash -s` (unpack → `dist-next` → swap, previous build in `dist-prev`), then smoke-checks `https://sthm23.uz` and the Play Market pages.
 - Exports `api`, `usersApi` (`/users`), `ordersApi` (`/orders`), `productsApi` (`/product`), `paymentsApi` (`/payment`), `warehouseApi` (`/warehouse`), `categoryApi` (`/category`). Timeout 30 s, `withCredentials: true`.
-- Request interceptor adds `Authorization: Bearer <token>` except for `/login`, `/signup` (leftover; the backend route was removed 2026-11-13), `/refresh`, `/logout` and `/public/store-applications` (`PUBLIC_ENDPOINTS`: no Authorization header, no 401-refresh handling).
+- Request interceptor adds `Authorization: Bearer <token>` except for `/login`, `/refresh`, `/logout` and `/public/store-applications` (`PUBLIC_ENDPOINTS`: no Authorization header, no 401-refresh handling).
 - The token is read / written only through `src/libs/token-storage.ts` (`getAccessToken`, `setAccessToken`, `removeAccessToken`); never use AsyncStorage for it directly.
 - On 401: one shared `GET /refresh` (httpOnly cookie) → save new token → retry once. If refresh fails: `POST /logout` (`allDevices: false`) and clear stored token/user.
 - The backend rejects an access token as soon as its session is revoked (logout, refresh rotation), so an old token is useless after a refresh.
@@ -511,7 +513,18 @@ Stage 4 of [`../billing/docs/store-registration/PLAN.md`](../billing/docs/store-
 - **Bot opening**: native opens `botLink` (`Linking.openURL`) right after a successful POST; web does not auto-open (the browser blocks popups after an async request) — the status screen has the button «Открыть @sthm23_bot».
 - **Token storage**: `libs/application-storage.ts` (`applicationStore` load / save / clear / subscribe, hook `useSavedApplication()`, key `sthm23_store_application`): the secret status token is in `expo-secure-store` on native, AsyncStorage on web (same approach as `token-storage.ts`).
 - **API**: `services/store-application/` — `storeApplicationService` (create / getStatus / update, header `X-Status-Token`), `useCreateStoreApplication` (also saves id + token), `useStoreApplicationStatus(saved, { poll })` (404 clears the saved copy, no retry on 4xx), `useUpdateStoreApplication`, `applicationErrorInfo(error)` → `{ code, suggestions }`.
-- i18n: `register.*` (ru / uz / en); `login.signUptext` / `signUp.signin` reused for the login link, the rest of the old `signUp.*` block is unused.
+- i18n: `register.*` (ru / uz / en); the login link uses `login.signUpLink` (the legacy `signUp.*` block was removed 2026-12-02).
+
+## Owner start
+
+Stage 7 of [`../billing/docs/store-registration/PLAN.md`](../billing/docs/store-registration/PLAN.md) (2026-12-02; not device-tested; `tsc` clean, web export bundles). First-login checklist for the store owner; no backend change.
+
+- **Screen**: `screens/owner-start/OwnerStartScreen.tsx`, route `(profile)/start`. Hook `use-owner-start.ts` reads backend data: working warehouse, `useCashboxList` total, `useStaffList({})` `counts.total - 1` (without the owner), `useProducts` `counts.all`. Steps: warehouse / cashbox / staff / products; a step is done when its value > 0. The client does not decide anything beyond display.
+- **«Позже»**: `libs/owner-start-storage.ts` (AsyncStorage key `sthm23-owner-start-later:<userId>`).
+- **Auto-open**: once per app start from `app/(tabs)/_layout.tsx` (`useOwnerStartAutoOpen`) — owner only, all data loaded, steps incomplete, no «Позже».
+- **Profile card** «Настройка магазина · N из 4» (`MobileProfilePage`) is shown until all steps are done.
+- **«Начать продавать»** (all done) → rentals tab in rental nav mode, otherwise orders.
+- i18n: `ownerStart.*` (ru / uz / en). Design: canvas page «Вход», artboard OwnerStart.
 
 ---
 
@@ -539,6 +552,7 @@ Profile → card «Магазины · N» (shown to ADMIN instead of «Рабо
 | `sthm23-nav-mode` | `hooks/use-store-mode.ts` | Bottom menu mode (sale / rent) |
 | `sthm23-working-warehouse` | `hooks/use-working-warehouse.ts` | Working warehouse id |
 | `sthm23_store_application` | `libs/application-storage.ts` | Saved store application `{ id, token, … }` — token in SecureStore on native, AsyncStorage on web |
+| `sthm23-owner-start-later:<userId>` | `libs/owner-start-storage.ts` | Owner pressed «Позже» on the start checklist (no auto-open) |
 | `sthm23_app-language` | `assets/i18next/i18next.ts` | Language |
 
 ---
@@ -602,7 +616,7 @@ Changes to `app.json` (icon, splash, name) need a native rebuild (`npx expo preb
 
 **Custom font not applied** — make sure the class sets a family (`type-*`, `font-onest-*`) and that the root layout finished loading fonts.
 
-**"A Jetpack Compose view must be rendered as a direct child of <Host>"** — wrap `@expo/ui` Compose components in `<Host>`, or use RN components (`Select` from base for pickers, `CustomIcon` for icons).
+**"A Jetpack Compose view must be rendered as a direct child of <Host>"** — wrap `@expo/ui` Compose components in `<Host>`, or use RN components (a `Sheet` list for pickers — not `Select`, it crashes on web; `CustomIcon` for icons).
 
 **Navigation type errors after adding a route** — `rm -rf .expo && npx expo start`.
 
