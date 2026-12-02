@@ -437,6 +437,9 @@ const en = {
     }
   },
   "ownerStart": {
+    "skip": "Skip",
+    "unskip": "Undo",
+    "skipped": "Skipped — the store does not need it",
     "welcome": "Welcome, {{name}}",
     "storeLine": "Store «{{store}}» · Owner",
     "later": "Later",
