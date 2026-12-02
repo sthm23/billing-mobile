@@ -59,6 +59,9 @@ const InitiallyLayout = () => {
       <Stack.Protected guard={authStatus === AuthStatusEnum.Unauthenticated && !isAuthenticated}>
         <Stack.Screen name="login"
           options={{ title: t('login.loginButton'), headerShown: false }} />
+        {/* Store self-registration: a public application and its status (no account yet) */}
+        <Stack.Screen name="register" options={{ headerShown: false }} />
+        <Stack.Screen name="register-status" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>
   )

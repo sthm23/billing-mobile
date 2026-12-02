@@ -80,7 +80,7 @@ billing-mobile/
 └── src/                          # Alias @/*
     ├── api/axios-instance.ts     # Axios instances, auth + refresh interceptors
     ├── app/                      # Expo Router routes (thin wrappers around screens/)
-    ├── screens/                  # Screen implementations: login, order, payment, product, profile, debt, admin (stores, suspended)
+    ├── screens/                  # Screen implementations: login, register, order, payment, product, profile, debt, admin (stores, suspended)
     ├── components/
     │   ├── base/                 # Design primitives (see COMPONENTS.md)
     │   ├── navigation/           # BottomNav (floating tab bar) + useBottomNavInset
@@ -93,10 +93,10 @@ billing-mobile/
     ├── global.css                # Tailwind v4 config: STHM tokens, radius, fonts, type-* utilities
     ├── hooks/                    # use-theme, use-theme-control, use-debounce
     ├── icons/                    # CustomIcon (SF Symbols / Material Symbols via <Host>)
-    ├── libs/                     # cn() (utils.ts), product-utils.ts, date.ts, due-date.ts (repay-by quick picks), roles.ts (isAdmin, isStoreSuspended, canAddCategory, canCreateProduct, canProcessReturns, canOpenCashbox, cashboxRights, canSeeDashboard, …), product-image.ts (pick / compress / presigned upload), category.ts (categoryLabel), attribute.ts (attributeLabel, attributeTitle, unitLabel, attributeHasName)
+    ├── libs/                     # cn() (utils.ts), product-utils.ts, date.ts, due-date.ts (repay-by quick picks), roles.ts (isAdmin, isStoreSuspended, canAddCategory, canCreateProduct, canProcessReturns, canOpenCashbox, cashboxRights, canSeeDashboard, …), product-image.ts (pick / compress / presigned upload), category.ts (categoryLabel), attribute.ts (attributeLabel, attributeTitle, unitLabel, attributeHasName), application-storage.ts (saved store application: `applicationStore`, `useSavedApplication()`)
     ├── models/                   # API types (app, auth, order, payment, product, store, user)
     ├── provider/AuthProvider.tsx # Auth context
-    └── services/                 # API services + React Query hooks (auth, cashbox, debt, order, product, category, admin-store, …)
+    └── services/                 # API services + React Query hooks (auth, cashbox, debt, order, product, category, admin-store, store-application, …)
 ```
 
 `src/app` route files mostly import a component from `src/screens/` — put screen code in `screens/`, keep routes thin.
@@ -111,9 +111,9 @@ billing-mobile/
 - Provider order: `GestureHandlerRootView` → `ThemeControlContext.Provider` → `StatusBar` → `AuthProvider` → `QueryClientProvider`. `<ToastHost />` is mounted once after `BottomSheetModalProvider`, so toasts show above sheets.
 - QueryClient: `staleTime` 60 s; no retry for axios responses with status < 500, otherwise up to 2 retries.
 - While the session is being restored it renders `SplashView` (`components/brand`).
-- `Stack.Protected`: `(tabs)` when authenticated and the store is not suspended, `suspended` when authenticated and `isStoreSuspended(user)` (`user.staff.store.status === 'SUSPENDED'`, see «Suspended store»), `login` when unauthenticated.
+- `Stack.Protected`: `(tabs)` when authenticated and the store is not suspended, `suspended` when authenticated and `isStoreSuspended(user)` (`user.staff.store.status === 'SUSPENDED'`, see «Suspended store»), `login`, `register` and `register-status` when unauthenticated (store application, see «Store registration (applicant)»).
 
-Other root routes: `index.tsx` (redirects by auth state: suspended → `/suspended`, platform ADMIN → Profile), `suspended.tsx` (→ `screens/admin/ShopSuspendedScreen`), `login.tsx` (→ `screens/login/LoginPage`), `+not-found.tsx` (404 for unknown routes), `component-demo.tsx` (`/component-demo`, dev showcase).
+Other root routes: `register.tsx` (→ `screens/register/RegisterScreen`, `?edit=1` = fix a rejected application), `register-status.tsx` (→ `screens/register/RegisterStatusScreen`, `?duplicate=1`), `index.tsx` (redirects by auth state: suspended → `/suspended`, platform ADMIN → Profile), `suspended.tsx` (→ `screens/admin/ShopSuspendedScreen`), `login.tsx` (→ `screens/login/LoginPage`), `+not-found.tsx` (404 for unknown routes), `component-demo.tsx` (`/component-demo`, dev showcase).
 
 All stacks use `headerShown: false` — screens draw their own header (back `IconButton` + title) inside a `SafeAreaView edges={['top']}`.
 
@@ -272,7 +272,7 @@ import { Sheet, SheetScrollView } from '@/components/base/Sheet';
 - `BASE_URL`: `EXPO_PUBLIC_API_URL` (build-time, e.g. `.env.local`) if set; otherwise `__DEV__` → LAN dev server (`http://<lan-ip>:4000/api`, `localhost` for web), release → `https://sthm23.uz/api` on native and relative `/api` on web (the web build is served by the same nginx as the API — same-origin refresh cookie, no CORS).
 - **Expo web release** (replaces the Angular `billing_ui`): `npm run build:web` (`expo export --platform web`, `app.json` `web.output: "single"` → SPA, one `index.html`) → `dist/`. `public/` (Play Market `privacy*.html`, `delete-account*.html`) is copied into `dist/` as is; nginx needs `try_files $uri $uri.html $uri/ /index.html`. Deploy: `.github/workflows/deploy.yml` on push to `main` builds in GitHub Actions (the server is too slow for Metro), uploads `dist` as `/var/www/billing-mobile/release.tgz` and pipes `deploy.sh` into `ssh … bash -s` (unpack → `dist-next` → swap, previous build in `dist-prev`), then smoke-checks `https://sthm23.uz` and the Play Market pages.
 - Exports `api`, `usersApi` (`/users`), `ordersApi` (`/orders`), `productsApi` (`/product`), `paymentsApi` (`/payment`), `warehouseApi` (`/warehouse`), `categoryApi` (`/category`). Timeout 30 s, `withCredentials: true`.
-- Request interceptor adds `Authorization: Bearer <token>` except for `/login`, `/signup` (leftover; the backend route was removed 2026-11-13), `/refresh`, `/logout`.
+- Request interceptor adds `Authorization: Bearer <token>` except for `/login`, `/signup` (leftover; the backend route was removed 2026-11-13), `/refresh`, `/logout` and `/public/store-applications` (`PUBLIC_ENDPOINTS`: no Authorization header, no 401-refresh handling).
 - The token is read / written only through `src/libs/token-storage.ts` (`getAccessToken`, `setAccessToken`, `removeAccessToken`); never use AsyncStorage for it directly.
 - On 401: one shared `GET /refresh` (httpOnly cookie) → save new token → retry once. If refresh fails: `POST /logout` (`allDevices: false`) and clear stored token/user.
 - The backend rejects an access token as soon as its session is revoked (logout, refresh rotation), so an old token is useless after a refresh.
@@ -498,6 +498,22 @@ Screens in `src/screens/profile/staff/`, design «Профиль» page of the S
 
 ---
 
+## Store registration (applicant)
+
+Stage 4 of [`../billing/docs/store-registration/PLAN.md`](../billing/docs/store-registration/PLAN.md) (2026-12-02; not device-tested, no UI test runner). API: [`../docs/api-map.md`](../docs/api-map.md) → «Store Applications (public)». The admin «Заявки» tab is stage 5 (not built).
+
+- **Access**: unauthenticated only. Login link «Зарегистрироваться» → `/register` (`screens/register/RegisterScreen`; `?edit=1` = «Исправить заявку»). `/register-status` (`RegisterStatusScreen`; `?duplicate=1` = the phone already has an application under review, no token).
+- **Flow**: one form — Магазин (name, business kind chips, city = native Select of the 14 region codes of backend `uz-regions.ts`, address, INN optional 9 digits), Владелец (full name, +998 phone, login `^[A-Za-z0-9._]{3,40}$` with free-login suggestion chips on `LOGIN_TAKEN`, password 8–100, comment optional). Validation is UX only. `POST` → saves id + token on the device → `router.replace('/register-status')`. 409 `APPLICATION_PENDING` → status screen with `duplicate=1`. Edit mode: prefilled from the status `form`, password optional (empty = keep), fields flagged by the admin highlighted until touched, rejection reason shown, sends `PATCH`.
+- **Status screen**: polls `GET` every 30 s (stops on APPROVED; pull-to-refresh); PENDING / APPROVED / REJECTED, number «A-1042», 4-step timeline, bot card «Подтвердите номер в Telegram» while the phone is not confirmed. Buttons: «Войти в STHM» (clears the saved application, opens login with the login prefilled), «Исправить заявку», «Написать в поддержку» (`https://t.me/sthm23_support`), «Вернуться ко входу». Empty state (nothing saved), error state with retry.
+- **Login screen**: banner card for a saved application (на проверке / подтверждён / отклонена → status screen); the login of an approved application (or the `login` route param) is prefilled once; the saved application is dropped after a successful login of an approved one.
+- **Telegram only** (decision 2026-12-01): the design's SMS / Telegram choice is not built; a static «Ответ придёт в Telegram» card instead.
+- **Bot opening**: native opens `botLink` (`Linking.openURL`) right after a successful POST; web does not auto-open (the browser blocks popups after an async request) — the status screen has the button «Открыть @sthm23_bot».
+- **Token storage**: `libs/application-storage.ts` (`applicationStore` load / save / clear / subscribe, hook `useSavedApplication()`, key `sthm23_store_application`): the secret status token is in `expo-secure-store` on native, AsyncStorage on web (same approach as `token-storage.ts`).
+- **API**: `services/store-application/` — `storeApplicationService` (create / getStatus / update, header `X-Status-Token`), `useCreateStoreApplication` (also saves id + token), `useStoreApplicationStatus(saved, { poll })` (404 clears the saved copy, no retry on 4xx), `useUpdateStoreApplication`, `applicationErrorInfo(error)` → `{ code, suggestions }`.
+- i18n: `register.*` (ru / uz / en); `login.signUptext` / `signUp.signin` reused for the login link, the rest of the old `signUp.*` block is unused.
+
+---
+
 ## Admin stores (platform ADMIN)
 
 Profile → card «Магазины · N» (shown to ADMIN instead of «Рабочий склад»). Screens in `src/screens/admin/shops/` (+ `shop-format.ts`, `ShopSheets.tsx`, `NewShopSheets.tsx`), API `services/admin-store/` → `/admin/stores*` ([`../docs/api-map.md`](../docs/api-map.md) → «Admin Stores»). Business rules: [`../docs/features/stores-warehouses.md`](../docs/features/stores-warehouses.md) → «Admin Store Management».
@@ -520,6 +536,7 @@ Profile → card «Магазины · N» (shown to ADMIN instead of «Рабо
 | `sthm23-theme-mode` | `ThemeStorageKey.THEME_MODE` (`hooks/use-theme-control.ts`) | Theme mode |
 | `sthm23-nav-mode` | `hooks/use-store-mode.ts` | Bottom menu mode (sale / rent) |
 | `sthm23-working-warehouse` | `hooks/use-working-warehouse.ts` | Working warehouse id |
+| `sthm23_store_application` | `libs/application-storage.ts` | Saved store application `{ id, token, … }` — token in SecureStore on native, AsyncStorage on web |
 | `sthm23_app-language` | `assets/i18next/i18next.ts` | Language |
 
 ---

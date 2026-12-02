@@ -967,6 +967,151 @@ const en = {
     "passwordRequired": "Password is required",
     "pleaseWait": "Please wait..."
   },
+  "register": {
+    "title": "Store registration",
+    "subtitle": "Application to join STHM",
+    "editTitle": "Fix the application",
+    "editSubtitle": "Correct the details and send again",
+    "backToLogin": "Back to sign in",
+    "backToStatus": "Back to the application",
+    "editUnavailable": "The application cannot be edited: it was not found on this device or has not been rejected.",
+    "flow": {
+      "apply": "Application",
+      "review": "Review",
+      "access": "Access",
+      "note": "An admin will review the store and reply in Telegram — usually within a day"
+    },
+    "shopSection": "Store",
+    "ownerSection": "Owner",
+    "fields": {
+      "storeName": "Store name",
+      "businessKind": "Business type",
+      "city": "City",
+      "address": "Address",
+      "inn": "Tax ID (INN)",
+      "ownerFullName": "Full name",
+      "phone": "Phone",
+      "login": "Login",
+      "password": "Password",
+      "comment": "Comment"
+    },
+    "placeholders": {
+      "storeName": "For example: Yogoch",
+      "address": "Street, building, landmark",
+      "inn": "9 digits — speeds up the review",
+      "fullName": "Last name First name",
+      "login": "Latin letters, no spaces",
+      "password": "At least 8 characters",
+      "passwordKeep": "Empty — keep the current one",
+      "comment": "For example: 2 warehouses, about 10 employees"
+    },
+    "kinds": {
+      "CLOTHES": "Clothing",
+      "TOOLS": "Tools",
+      "BUILDING": "Building materials",
+      "RENTAL": "Rental",
+      "FOOD": "Food",
+      "OTHER": "Other"
+    },
+    "optional": "optional",
+    "phoneHint": "We will confirm the number in the Telegram bot",
+    "loginHint": "Latin letters, digits, dot and “_”, at least 3 characters",
+    "suggestions": "Free options:",
+    "passwordHint": "You will sign in with this password after approval",
+    "passwordKeepHint": "Leave empty to keep the current password",
+    "errors": {
+      "storeName": "Enter the store name",
+      "businessKind": "Pick a business type",
+      "address": "Enter the address",
+      "inn": "The INN is exactly 9 digits",
+      "fullName": "Enter the owner’s name",
+      "phone": "Enter the 9 digits of the number",
+      "login": "Latin letters, digits, “.” and “_”, 3 to 40 characters",
+      "loginTaken": "This login is already taken",
+      "password": "The password is 8 to 100 characters",
+      "failed": "Could not send the application. Try again."
+    },
+    "rejectedTitle": "Application rejected",
+    "rejectedFields": "Please fix: {{fields}}",
+    "telegram": {
+      "title": "The answer comes in Telegram",
+      "text": "After sending we open @sthm23_bot — press “Start” and share your number to confirm the phone"
+    },
+    "terms": "By pressing “Send application” you accept the STHM terms of use",
+    "fillHint": "Fill in the required fields",
+    "sending": "Sending…",
+    "submit": "Send application",
+    "resubmit": "Send again",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "banner": {
+      "title": {
+        "PENDING": "Application {{number}} is under review",
+        "APPROVED": "Store approved",
+        "REJECTED": "Application {{number}} rejected"
+      },
+      "sub": {
+        "PENDING": "The answer comes in Telegram — tap to see the status",
+        "APPROVED": "Tap to sign in with your login",
+        "REJECTED": "Tap to see the reason and fix it"
+      }
+    },
+    "status": {
+      "close": "Close",
+      "retry": "Retry",
+      "backToLogin": "Back to sign in",
+      "support": "Contact support",
+      "apply": "Send an application",
+      "notFound": "Application not found",
+      "notFoundHint": "There is no sent application on this device. Send a new one or sign in.",
+      "loadFailed": "Could not load the application status",
+      "duplicateTitle": "The application is already under review",
+      "duplicateText": "An application with this number is already being processed — we will reply soon. The answer comes in Telegram.",
+      "title": {
+        "PENDING": "Application under review",
+        "APPROVED": "Store approved",
+        "REJECTED": "Application rejected"
+      },
+      "text": {
+        "PENDING": "An admin will check the store details. The answer comes in Telegram — usually within a day.",
+        "APPROVED": "Access is open. Sign in with the login and password you set at registration.",
+        "REJECTED": "Fix the details according to the admin’s comment and send the application again."
+      },
+      "badge": {
+        "PENDING": "Under review",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "number": "Application № {{number}}",
+      "shop": "Store “{{name}}”",
+      "owner": "Owner",
+      "answerTo": "The answer goes to",
+      "reasonTitle": "Reason for rejection",
+      "reviewedBy": "STHM admin · {{when}}",
+      "confirmTitle": "Confirm your number in Telegram",
+      "confirmOpen": "Open {{bot}} and press “Start” — we reply there and confirm your phone.",
+      "confirmShare": "The bot is open. Press “Share number” in the chat with the bot — it confirms your phone.",
+      "openBot": "Open {{bot}}",
+      "signIn": "Sign in to STHM",
+      "fix": "Fix the application",
+      "steps": {
+        "sent": "Application sent",
+        "review": "Admin review",
+        "answer": "Answer in Telegram",
+        "setup": "Store setup",
+        "usually": "Usually up to 24 hours",
+        "approvedAt": "Approved · {{when}}",
+        "rejectedAt": "Rejected · {{when}}",
+        "answerSent": "Sent to {{bot}}",
+        "answerHere": "The bot was not opened — the answer is shown here",
+        "openBot": "Open {{bot}} and press “Start”",
+        "answerWillCome": "Number confirmed · comes to {{bot}}",
+        "shareNumber": "Share your number in {{bot}}",
+        "afterRecheck": "After the re-check",
+        "setupSub": "Warehouses, employees and products"
+      }
+    }
+  },
   "signUp": {
     "title": "Create your account",
     "subTitle": "Enter your email below to create your account",

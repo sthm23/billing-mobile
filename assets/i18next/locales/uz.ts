@@ -967,6 +967,151 @@ const uz = {
     "passwordRequired": "Parol majburiy",
     "pleaseWait": "Iltimos kuting..."
   },
+  "register": {
+    "title": "Do‘konni ro‘yxatdan o‘tkazish",
+    "subtitle": "STHM ga ulanish uchun ariza",
+    "editTitle": "Arizani to‘g‘rilash",
+    "editSubtitle": "Ma’lumotlarni to‘g‘rilab, qayta yuboring",
+    "backToLogin": "Kirishga qaytish",
+    "backToStatus": "Arizaga qaytish",
+    "editUnavailable": "Arizani to‘g‘rilab bo‘lmaydi: u bu qurilmada topilmadi yoki hali rad etilmagan.",
+    "flow": {
+      "apply": "Ariza",
+      "review": "Tekshiruv",
+      "access": "Kirish",
+      "note": "Administrator do‘konni tekshiradi va javobni Telegramga yuboradi — odatda bir kun ichida"
+    },
+    "shopSection": "Do‘kon",
+    "ownerSection": "Egasi",
+    "fields": {
+      "storeName": "Do‘kon nomi",
+      "businessKind": "Biznes turi",
+      "city": "Shahar",
+      "address": "Manzil",
+      "inn": "STIR",
+      "ownerFullName": "To‘liq ism",
+      "phone": "Telefon",
+      "login": "Login",
+      "password": "Parol",
+      "comment": "Izoh"
+    },
+    "placeholders": {
+      "storeName": "Masalan: Yog‘och",
+      "address": "Ko‘cha, uy, mo‘ljal",
+      "inn": "9 ta raqam — tekshiruvni tezlashtiradi",
+      "fullName": "Familiya Ism",
+      "login": "Lotin harflarida, bo‘shliqsiz",
+      "password": "Kamida 8 belgi",
+      "passwordKeep": "Bo‘sh — eskisi qoladi",
+      "comment": "Masalan: 2 ta ombor, taxminan 10 xodim"
+    },
+    "kinds": {
+      "CLOTHES": "Kiyim",
+      "TOOLS": "Asboblar",
+      "BUILDING": "Qurilish materiallari",
+      "RENTAL": "Ijara",
+      "FOOD": "Oziq-ovqat",
+      "OTHER": "Boshqa"
+    },
+    "optional": "ixtiyoriy",
+    "phoneHint": "Raqamni Telegram-botda tasdiqlaymiz",
+    "loginHint": "Lotin harflari, raqamlar, nuqta va «_», kamida 3 belgi",
+    "suggestions": "Bo‘sh variantlar:",
+    "passwordHint": "Tasdiqlangandan keyin shu parol bilan kirasiz",
+    "passwordKeepHint": "Parolni o‘zgartirmaslik uchun bo‘sh qoldiring",
+    "errors": {
+      "storeName": "Do‘kon nomini kiriting",
+      "businessKind": "Biznes turini tanlang",
+      "address": "Manzilni kiriting",
+      "inn": "STIR — aynan 9 ta raqam",
+      "fullName": "Egasining ismini kiriting",
+      "phone": "Raqamning 9 ta raqamini kiriting",
+      "login": "Lotin harflari, raqamlar, «.» va «_», 3 dan 40 gacha belgi",
+      "loginTaken": "Bu login band",
+      "password": "Parol — 8 dan 100 gacha belgi",
+      "failed": "Arizani yuborib bo‘lmadi. Qayta urinib ko‘ring."
+    },
+    "rejectedTitle": "Ariza rad etildi",
+    "rejectedFields": "To‘g‘rilang: {{fields}}",
+    "telegram": {
+      "title": "Javob Telegramga keladi",
+      "text": "Yuborgandan keyin @sthm23_bot ochiladi — «Start» ni bosing va telefonni tasdiqlash uchun raqamni ulashing"
+    },
+    "terms": "«Arizani yuborish» tugmasini bosib, siz STHM foydalanish shartlarini qabul qilasiz",
+    "fillHint": "Majburiy maydonlarni to‘ldiring",
+    "sending": "Yuborilmoqda…",
+    "submit": "Arizani yuborish",
+    "resubmit": "Qayta yuborish",
+    "haveAccount": "Akkauntingiz bormi?",
+    "signIn": "Kirish",
+    "banner": {
+      "title": {
+        "PENDING": "{{number}} ariza tekshiruvda",
+        "APPROVED": "Do‘kon tasdiqlandi",
+        "REJECTED": "{{number}} ariza rad etildi"
+      },
+      "sub": {
+        "PENDING": "Javob Telegramga keladi — holatni ko‘rish uchun bosing",
+        "APPROVED": "Loginingiz bilan kirish uchun bosing",
+        "REJECTED": "Sababni ko‘rish va to‘g‘rilash uchun bosing"
+      }
+    },
+    "status": {
+      "close": "Yopish",
+      "retry": "Qayta urinish",
+      "backToLogin": "Kirishga qaytish",
+      "support": "Qo‘llab-quvvatlashga yozish",
+      "apply": "Ariza yuborish",
+      "notFound": "Ariza topilmadi",
+      "notFoundHint": "Bu qurilmada yuborilgan ariza yo‘q. Yangisini yuboring yoki kiring.",
+      "loadFailed": "Ariza holatini yuklab bo‘lmadi",
+      "duplicateTitle": "Ariza allaqachon tekshiruvda",
+      "duplicateText": "Bu raqam bo‘yicha ariza ko‘rib chiqilmoqda — tez orada javob beramiz. Javob Telegramga keladi.",
+      "title": {
+        "PENDING": "Ariza tekshiruvda",
+        "APPROVED": "Do‘kon tasdiqlandi",
+        "REJECTED": "Ariza rad etildi"
+      },
+      "text": {
+        "PENDING": "Administrator do‘kon ma’lumotlarini tekshiradi. Javob Telegramga keladi — odatda bir kun ichida.",
+        "APPROVED": "Kirish ochildi. Ro‘yxatdan o‘tishda ko‘rsatgan login va parolingiz bilan kiring.",
+        "REJECTED": "Administrator izohiga ko‘ra ma’lumotlarni to‘g‘rilab, arizani qayta yuboring."
+      },
+      "badge": {
+        "PENDING": "Tekshiruvda",
+        "APPROVED": "Tasdiqlandi",
+        "REJECTED": "Rad etildi"
+      },
+      "number": "Ariza № {{number}}",
+      "shop": "«{{name}}» do‘koni",
+      "owner": "Egasi",
+      "answerTo": "Javob keladi",
+      "reasonTitle": "Rad etish sababi",
+      "reviewedBy": "STHM administratori · {{when}}",
+      "confirmTitle": "Raqamni Telegramda tasdiqlang",
+      "confirmOpen": "{{bot}} ni oching va «Start» ni bosing — shunda javob yuboramiz va telefoningizni tasdiqlaymiz.",
+      "confirmShare": "Bot ochildi. Bot bilan chatda «Raqamni ulashish» ni bosing — bu telefoningizni tasdiqlaydi.",
+      "openBot": "{{bot}} ni ochish",
+      "signIn": "STHM ga kirish",
+      "fix": "Arizani to‘g‘rilash",
+      "steps": {
+        "sent": "Ariza yuborildi",
+        "review": "Administrator tekshiruvi",
+        "answer": "Telegramda javob",
+        "setup": "Do‘konni sozlash",
+        "usually": "Odatda 24 soatgacha",
+        "approvedAt": "Tasdiqlandi · {{when}}",
+        "rejectedAt": "Rad etildi · {{when}}",
+        "answerSent": "{{bot}} ga yuborildi",
+        "answerHere": "Bot ochilmagan — javob shu yerda ko‘rinadi",
+        "openBot": "{{bot}} ni oching va «Start» ni bosing",
+        "answerWillCome": "Raqam tasdiqlandi · {{bot}} ga keladi",
+        "shareNumber": "{{bot}} da raqamni ulashing",
+        "afterRecheck": "Qayta tekshiruvdan keyin",
+        "setupSub": "Omborlar, xodimlar va tovarlar"
+      }
+    }
+  },
   "signUp": {
     "title": "Ro'yxatdan o'tish",
     "subTitle": "Accaount yaratish uchun, elektron pochtangizni pastda kiriting",
