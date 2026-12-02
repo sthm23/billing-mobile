@@ -17,7 +17,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
@@ -115,17 +115,27 @@ export default function RootLayout() {
     }
   }, [isThemeLoaded, isFontReady]);
 
+  // Determine if dark mode is active for StatusBar
+  const isDarkMode =
+    themeMode === ThemeMode.DARK ||
+    (themeMode === ThemeMode.AUTO && systemScheme === 'dark');
+
+  // Web: the CSS tokens (`:root.dark` / `:root.light`) and the JS palette (`useTheme()`, used for
+  // icon colours) must never disagree — a dark palette on light cards left icons invisible. The
+  // resolved mode is always written to <html>, also in «system» mode.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.classList.remove(ThemeMode.DARK, ThemeMode.LIGHT);
+    root.classList.add(isDarkMode ? ThemeMode.DARK : ThemeMode.LIGHT);
+  }, [isDarkMode, isThemeLoaded]);
+
   // Apply theme when it changes
   const setThemeMode = async (mode: ThemeMode) => {
     setThemeModeState(mode);
     applyThemeMode(mode);
     await saveThemeMode(mode);
   };
-
-  // Determine if dark mode is active for StatusBar
-  const isDarkMode =
-    themeMode === ThemeMode.DARK ||
-    (themeMode === ThemeMode.AUTO && systemScheme === 'dark');
 
   if (!isThemeLoaded || !isFontReady) {
     return null;

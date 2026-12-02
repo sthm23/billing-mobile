@@ -256,7 +256,7 @@ export function LoginPage() {
                     accessibilityRole="link"
                     className="py-1"
                 >
-                    <Text className="font-onest-bold text-sm text-ink">{t('signUp.signin')}</Text>
+                    <Text className="font-onest-bold text-sm text-ink">{t('login.signUpLink')}</Text>
                 </Pressable>
             </View>
         </ScrollView>

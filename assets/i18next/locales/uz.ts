@@ -436,6 +436,49 @@ const uz = {
       "done": "Ombor qoʻshildi"
     }
   },
+  "ownerStart": {
+    "welcome": "Xush kelibsiz, {{name}}",
+    "storeLine": "«{{store}}» doʻkoni · Egasi",
+    "later": "Keyinroq",
+    "noAccess": "Boʻlim faqat doʻkon egasiga ochiq",
+    "heroLabel": "Doʻkonni sozlash",
+    "heroDone": "Doʻkon ishlashga tayyor",
+    "ofSteps": "{{total}} qadamdan",
+    "eta": "≈ {{minutes}} daq",
+    "etaDone": "Tayyor",
+    "heroText": "Qadamlarni ketma-ket bajaring — shundan keyin xodimlar sota oladi.",
+    "heroTextDone": "Hammasi sozlandi. Xodimlar kirib, buyurtma qabul qila oladi.",
+    "steps": {
+      "warehouse": {
+        "title": "Ombor",
+        "todo": "Profilda ishchi omborni tanlang",
+        "done": "Ishchi ombor tanlangan",
+        "cta": "Omborni tanlash"
+      },
+      "cashbox": {
+        "title": "Kassa",
+        "todo": "Toʻlov qabul qilish uchun kassani oching",
+        "done": "Kassa avval ochilgan",
+        "cta": "Kassani ochish"
+      },
+      "staff": {
+        "title": "Xodimlar",
+        "todo": "Sotuvchilar, kassirlar va menejerlar oʻz loginlari bilan",
+        "done": "Qoʻshilgan xodimlar: {{count}}",
+        "cta": "Xodim qoʻshish"
+      },
+      "products": {
+        "title": "Mahsulotlar",
+        "todo": "Mahsulotlarni qoʻlda qoʻshing",
+        "done": "Katalogdagi mahsulotlar: {{count}}",
+        "cta": "Mahsulot qoʻshish"
+      }
+    },
+    "startSelling": "Sotishni boshlash",
+    "footer": "Barcha qadamlar bajarilmaguncha roʻyxat Profilda qoladi",
+    "cardTitle": "Doʻkonni sozlash",
+    "cardSubtitle": "{{total}} qadamdan {{done}} tasi bajarildi"
+  },
   "adminApplications": {
     "title": "Arizalar",
     "subtitle": "Qaror kutmoqda: {{count}}",
@@ -1049,6 +1092,7 @@ const uz = {
     "loginButton": "Kirish",
     "signUp": "Ro'yxatdan o'tish",
     "signUptext": "Hisobingiz yo'qmi?",
+    "signUpLink": "Ro'yxatdan o'tish",
     "termsAgreement": "Davom etish tugmasini bosish orqali siz bizning {{termsOfService}} va {{privacyPolicy}} bilan rozilik bildirasiz.",
     "privacyPolicy": "Maxfiylik siyosati",
     "termsOfService": "Xizmat ko'rsatish shartlari",
@@ -1200,18 +1244,6 @@ const uz = {
         "setupSub": "Omborlar, xodimlar va tovarlar"
       }
     }
-  },
-  "signUp": {
-    "title": "Ro'yxatdan o'tish",
-    "subTitle": "Accaount yaratish uchun, elektron pochtangizni pastda kiriting",
-    "email": "Elektron pochta",
-    "password": "Parol",
-    "confirmPassword": "Parolni tasdiqlang",
-    "passwordRequirement": "Parol kamida 8 harf belgilardan iborat bo'lishi kerak.",
-    "signin": "Ro'yxatdan o'tish",
-    "name": "To'liq ism",
-    "create": "Accaunt yaratish",
-    "signinText": "Accaountingiz bor bo'lsa?"
   },
   "product": {
     "deleteProduct": "Arxivga ko‘chirish",
