@@ -46,6 +46,8 @@ const RAW_API = axios.create({
 const PUBLIC_ENDPOINTS = [
   '/login',
   '/signup',
+  // Store self-registration: there is no account yet, the status token is the proof
+  '/public/store-applications',
   '/refresh',
   '/logout',
 ]

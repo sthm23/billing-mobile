@@ -14,10 +14,13 @@ import { Logo } from '@/components/brand/Logo';
 import { useTheme } from '@/hooks/use-theme';
 import { AuthRequest } from '@/models/auth.model';
 import { useAuth } from '@/provider/AuthProvider';
+import { applicationStore, useSavedApplication } from '@/libs/application-storage';
+import { useStoreApplicationStatus } from '@/services/store-application';
 import { zodResolver } from '@hookform/resolvers/zod';
 import axios from 'axios';
-import { CircleAlert, Eye, EyeOff, Lock, User } from 'lucide-react-native';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { ChevronRight, CircleAlert, Eye, EyeOff, Hourglass, Lock, User } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -38,6 +41,7 @@ export function LoginPage() {
     const {
         control,
         handleSubmit,
+        setValue,
         formState: {
             errors
         }
@@ -48,6 +52,21 @@ export function LoginPage() {
             password: ''
         }
     });
+
+    // The store application sent from this device (self-registration): a reminder on this
+    // screen, and the login of an approved one is filled in
+    const params = useLocalSearchParams<{ login?: string }>();
+    const { saved } = useSavedApplication();
+    const applicationView = useStoreApplicationStatus(saved).data;
+    const loginPrefilled = useRef(false);
+    useEffect(() => {
+        if (loginPrefilled.current) return;
+        const wanted = params.login ?? (applicationView?.status === 'APPROVED' ? applicationView.login : null);
+        if (!wanted) return;
+        loginPrefilled.current = true;
+        setValue('login', wanted);
+    }, [params.login, applicationView, setValue]);
+
     const getLoginErrorMessage = (error: unknown): string => {
         if (axios.isAxiosError(error)) {
             if (!error.response) {
@@ -74,6 +93,8 @@ export function LoginPage() {
         setLoading(true);
         try {
             await login(data);
+            // An approved application has done its job: no more reminder on this screen
+            if (applicationView?.status === 'APPROVED') void applicationStore.clear();
         } catch (error) {
             const message = getLoginErrorMessage(error);
             setSubmitError(message);
@@ -93,6 +114,35 @@ export function LoginPage() {
                 <Logo width={220} onDark />
                 <Text className="type-body text-hero-muted">{t('login.tagline')}</Text>
             </View>
+
+            {applicationView ? (
+                <Pressable
+                    onPress={() => router.push('/register-status')}
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-3 bg-card rounded-2xl px-4 py-3.5"
+                >
+                    <View
+                        className={`w-10 h-10 rounded-full items-center justify-center ${
+                            applicationView.status === 'REJECTED' ? 'bg-err-bg' : 'bg-accent'
+                        }`}
+                    >
+                        <Hourglass
+                            size={20}
+                            color={applicationView.status === 'REJECTED' ? colors.errFg : colors.onAccent}
+                            strokeWidth={2}
+                        />
+                    </View>
+                    <View className="flex-1 gap-0.5">
+                        <Text className="font-onest-bold text-sm text-ink">
+                            {t(`register.banner.title.${applicationView.status}`, { number: `A-${applicationView.number}` })}
+                        </Text>
+                        <Text className="font-onest text-xs text-muted">
+                            {t(`register.banner.sub.${applicationView.status}`)}
+                        </Text>
+                    </View>
+                    <ChevronRight size={18} color={colors.muted} strokeWidth={2} />
+                </Pressable>
+            ) : null}
 
             {/* Form */}
             <View className="bg-card rounded-2xl px-4.5 py-5.5 gap-3.5">
@@ -198,15 +248,13 @@ export function LoginPage() {
                 </Button>
             </View>
 
-            {/* Self-registration (admin approval + Telegram bot) is a future flow — shown disabled */}
+            {/* Self-registration of a store: a public application, an admin approves it */}
             <View className="mt-auto pt-2 flex-row flex-wrap items-center justify-center gap-1">
                 <Text className="font-onest text-sm text-muted">{t('login.signUptext')}</Text>
                 <Pressable
-                    disabled
+                    onPress={() => router.push('/register')}
                     accessibilityRole="link"
-                    accessibilityState={{ disabled: true }}
-                    accessibilityHint={t('common.comingSoon')}
-                    className="py-1 opacity-50"
+                    className="py-1"
                 >
                     <Text className="font-onest-bold text-sm text-ink">{t('signUp.signin')}</Text>
                 </Pressable>

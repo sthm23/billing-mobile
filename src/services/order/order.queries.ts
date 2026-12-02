@@ -254,6 +254,28 @@ export const useAddToOrder = (): UseMutationResult<OrderDetail, AxiosError<{ mes
 }
 
 /**
+ * Cancels an unpaid CREATED/HOLD order (`DELETE /orders/:id` → status CANCELLED).
+ * The backend refuses a sold, paid or rental order; nothing is deducted or paid
+ * back, so only the orders are refreshed.
+ */
+export const useCancelOrder = (): UseMutationResult<
+  void,
+  AxiosError<{ message?: string | string[] }>,
+  string
+> => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (orderId) => {
+      await orderService.deleteOrder(orderId)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: orderQueryKeys.all() })
+    },
+  })
+}
+
+/**
  * Pays an order (`POST /orders/payment/:id`). Refreshes orders and cashboxes.
  */
 export const useCreateOrderPayment = (): UseMutationResult<

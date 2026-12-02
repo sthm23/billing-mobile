@@ -110,6 +110,20 @@ export function CancelRentalSheet({ rental, isOpen, onClose }: CancelRentalSheet
             <Money value={paid} currency={t('common.currency')} className="text-base text-ink" currencyClassName="text-xs text-muted" />
           </View>
 
+          {/* Collateral (passport, gold) is not touched by the cancel: remind to give it back */}
+          {rental.collaterals.some((c) => !c.returnedAt) ? (
+            <View className="rounded-md bg-warn-bg px-4 py-3">
+              <Text className="font-onest text-[13px] text-warn-fg">
+                {t('rental.collateral.cancelWarn', {
+                  what: rental.collaterals
+                    .filter((c) => !c.returnedAt)
+                    .map((c) => [t(`rental.collateralType.${c.type}`), c.description].join(' '))
+                    .join(', '),
+                })}
+              </Text>
+            </View>
+          ) : null}
+
           {paid > 0 ? (
             <>
               <View className="gap-1.5">
