@@ -521,6 +521,7 @@ Stage 7 of [`../billing/docs/store-registration/PLAN.md`](../billing/docs/store-
 
 - **Screen**: `screens/owner-start/OwnerStartScreen.tsx`, route `(profile)/start`. Hook `use-owner-start.ts` reads backend data: working warehouse, `useCashboxList` total, `useStaffList({})` `counts.total - 1` (without the owner), `useProducts` `counts.all`. Steps: warehouse / cashbox / staff / products; a step is done when its value > 0. The client does not decide anything beyond display.
 - **«Позже»**: `libs/owner-start-storage.ts` (AsyncStorage key `sthm23-owner-start-later:<userId>`).
+- **«Пропустить» per step** (2026-12-02): a step the store does not need; skipped counts as handled (progress, «Начать продавать», Profile card), «Вернуть» undoes it. Shared store `useOwnerStartSkips` in `libs/owner-start-storage.ts` (key `sthm23-owner-start-skipped:<userId>`, JSON list of step ids). Opening a step runs `router.dismissTo('/(tabs)/(profile)')` first, so the checklist is no longer on top of the Profile stack («Назад» and the Profile tab show the Profile).
 - **Auto-open**: once per app start from `app/(tabs)/_layout.tsx` (`useOwnerStartAutoOpen`) — owner only, all data loaded, steps incomplete, no «Позже».
 - **Profile card** «Настройка магазина · N из 4» (`MobileProfilePage`) is shown until all steps are done.
 - **«Начать продавать»** (all done) → rentals tab in rental nav mode, otherwise orders.
@@ -553,6 +554,7 @@ Profile → card «Магазины · N» (shown to ADMIN instead of «Рабо
 | `sthm23-working-warehouse` | `hooks/use-working-warehouse.ts` | Working warehouse id |
 | `sthm23_store_application` | `libs/application-storage.ts` | Saved store application `{ id, token, … }` — token in SecureStore on native, AsyncStorage on web |
 | `sthm23-owner-start-later:<userId>` | `libs/owner-start-storage.ts` | Owner pressed «Позже» on the start checklist (no auto-open) |
+| `sthm23-owner-start-skipped:<userId>` | `libs/owner-start-storage.ts` | Checklist steps the owner skipped (JSON list of ids) |
 | `sthm23_app-language` | `assets/i18next/i18next.ts` | Language |
 
 ---

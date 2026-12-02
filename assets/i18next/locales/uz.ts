@@ -437,6 +437,9 @@ const uz = {
     }
   },
   "ownerStart": {
+    "skip": "Oʻtkazib yuborish",
+    "unskip": "Qaytarish",
+    "skipped": "Oʻtkazib yuborildi — doʻkonga kerak emas",
     "welcome": "Xush kelibsiz, {{name}}",
     "storeLine": "«{{store}}» doʻkoni · Egasi",
     "later": "Keyinroq",

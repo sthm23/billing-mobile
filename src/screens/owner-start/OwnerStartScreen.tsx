@@ -121,7 +121,14 @@ export function OwnerStartScreen() {
   }
 
   const { steps, doneCount, complete } = start;
-  const nextIndex = steps.findIndex((s) => !s.done);
+  const nextIndex = steps.findIndex((s) => !s.handled);
+
+  // Close the checklist first, so that «Назад» from the step (and the Profile tab) shows the
+  // Profile, not the checklist again
+  const openStep = (id: OwnerStartStepId) => {
+    router.dismissTo('/(tabs)/(profile)');
+    if (id !== 'warehouse') router.push(STEP_HREF[id]);
+  };
 
   const startSelling = () =>
     router.replace(storeMode.navMode === 'rent' ? '/(tabs)/(rentals)' : '/(tabs)/(orders)');
@@ -170,7 +177,7 @@ export function OwnerStartScreen() {
             return (
               <Pressable
                 key={step.id}
-                onPress={() => router.push(STEP_HREF[step.id])}
+                onPress={() => openStep(step.id)}
                 accessibilityRole="button"
                 accessibilityLabel={t(`ownerStart.steps.${step.id}.title`)}
                 className={cn('bg-card rounded-[22px] p-3.5 gap-3 active:opacity-80', next && 'border-2 border-accent')}
@@ -182,25 +189,41 @@ export function OwnerStartScreen() {
                       next ? 'bg-accent' : 'bg-sunken',
                     )}
                   >
-                    {step.done ? (
+                    {step.handled ? (
                       <Check size={20} color={colors.muted} strokeWidth={2.5} />
                     ) : (
                       <Icon size={22} color={next ? colors.onAccent : colors.ink} strokeWidth={2} />
                     )}
                   </View>
                   <View className="flex-1 min-w-0 gap-0.5">
-                    <Text className={cn('font-onest-bold text-[15px]', step.done ? 'text-muted' : 'text-ink')}>
+                    <Text className={cn('font-onest-bold text-[15px]', step.handled ? 'text-muted' : 'text-ink')}>
                       {t(`ownerStart.steps.${step.id}.title`)}
                     </Text>
                     <Text className="font-onest text-xs leading-4 text-muted">
                       {step.done
                         ? t(`ownerStart.steps.${step.id}.done`, { count: step.count })
-                        : t(`ownerStart.steps.${step.id}.todo`)}
+                        : step.skipped
+                          ? t('ownerStart.skipped')
+                          : t(`ownerStart.steps.${step.id}.todo`)}
                     </Text>
                   </View>
-                  {next ? null : <ChevronRight size={18} color={colors.muted} strokeWidth={2} />}
+                  {step.done ? (
+                    <ChevronRight size={18} color={colors.muted} strokeWidth={2} />
+                  ) : (
+                    // The store does not need this step: skipped counts as handled (and can be undone)
+                    <Pressable
+                      onPress={() => (step.skipped ? start.unskip(step.id) : start.skip(step.id))}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${step.skipped ? t('ownerStart.unskip') : t('ownerStart.skip')}: ${t(`ownerStart.steps.${step.id}.title`)}`}
+                      className="h-8 px-3 rounded-pill bg-sunken items-center justify-center active:opacity-80"
+                    >
+                      <Text className="font-onest-semibold text-xs text-soft">
+                        {step.skipped ? t('ownerStart.unskip') : t('ownerStart.skip')}
+                      </Text>
+                    </Pressable>
+                  )}
                 </View>
-                {next ? (
+                {next && !step.handled ? (
                   <View className="h-12 rounded-pill bg-accent flex-row items-center justify-center gap-2">
                     <Text className="font-onest-bold text-[15px] text-on-accent">
                       {t(`ownerStart.steps.${step.id}.cta`)}
