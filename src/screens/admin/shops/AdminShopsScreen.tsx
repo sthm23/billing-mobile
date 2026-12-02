@@ -1,4 +1,4 @@
-import { Button, Chip, IconButton, Pressable, SearchField, Spinner, Text } from '@/components/base';
+import { Button, Chip, Pressable, SearchField, Spinner, Text } from '@/components/base';
 import { StatusBadge } from '@/components/base/StatusBadge';
 import { SafeAreaView } from '@/components/base/SafeAreaView';
 import { EmptyState } from '@/components/common';
@@ -17,12 +17,14 @@ import {
 } from '@/services/admin-store';
 import { DEBOUNCE_TIME_MS } from '@/services/product/product.queries';
 import { router } from 'expo-router';
-import { ChevronLeft, Plus, Search, ShieldX, Store, WifiOff } from 'lucide-react-native';
+import { Plus, Search, ShieldX, Store, WifiOff } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ApplicationsTab } from './ApplicationsTab';
 import { shopInitials, shopListTerm, shopModes, shopStatusBadge, shortName } from './shop-format';
+import { ShopsTopBar, type ShopsTab } from './ShopsTopBar';
 
 const STATUS_FILTERS: (StoreStatus | undefined)[] = [undefined, 'ACTIVE', 'TRIAL', 'SUSPENDED'];
 const MODES: StoreMode[] = ['sale', 'rent'];
@@ -116,11 +118,20 @@ function ShopSkeleton() {
 }
 
 /**
- * «Магазины» — platform admin only (Profile → «Магазины»). Summary by status,
- * search by store / owner / phone, status and mode filters, pages of 10.
- * Filtering and counts come from GET /admin/stores.
+ * «Магазины» — platform admin only (Profile → «Магазины»). Two tabs: the stores and the
+ * applications of new stores («Заявки», docs/store-registration/PLAN.md).
  */
 export function AdminShopsScreen() {
+  const [tab, setTab] = useState<ShopsTab>('shops');
+
+  return tab === 'requests' ? <ApplicationsTab onTab={setTab} /> : <ShopsTab onTab={setTab} />;
+}
+
+/**
+ * Tab «Магазины»: summary by status, search by store / owner / phone, status and mode
+ * filters, pages of 10. Filtering and counts come from GET /admin/stores.
+ */
+function ShopsTab({ onTab }: { onTab: (tab: ShopsTab) => void }) {
   const { t } = useTranslation();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
@@ -159,30 +170,7 @@ export function AdminShopsScreen() {
     setMode(undefined);
   };
 
-  const topBar = (
-    <View className="flex-row items-center gap-2.5">
-      <IconButton icon={ChevronLeft} accessibilityLabel={t('common.back')} onPress={() => router.back()} />
-      <View className="flex-1 flex-row gap-0.5 p-[3px] bg-card rounded-pill" accessibilityRole="tablist">
-        <View
-          className="flex-1 h-[38px] rounded-pill bg-primary items-center justify-center"
-          accessibilityRole="tab"
-          accessibilityState={{ selected: true }}
-        >
-          <Text className="font-onest-bold text-sm text-on-primary">{t('adminShops.tabShops')}</Text>
-        </View>
-        <View
-          className="flex-1 h-[38px] rounded-pill flex-row items-center justify-center gap-1.5"
-          accessibilityRole="tab"
-          accessibilityState={{ selected: false, disabled: true }}
-        >
-          <Text className="font-onest-semibold text-sm text-muted">{t('adminShops.tabRequests')}</Text>
-          <View className="px-[7px] py-0.5 rounded-pill bg-sunken">
-            <Text className="font-onest-bold text-[10px] text-muted">{t('adminShops.soon')}</Text>
-          </View>
-        </View>
-      </View>
-    </View>
-  );
+  const topBar = <ShopsTopBar tab="shops" onTab={onTab} admin={admin} />;
 
   if (!admin) {
     return (

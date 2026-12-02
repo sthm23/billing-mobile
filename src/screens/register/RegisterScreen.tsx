@@ -5,7 +5,6 @@ import {
   Input,
   InputField,
   Pressable,
-  Select,
   Text,
   TextArea,
 } from '@/components/base';
@@ -28,6 +27,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   Building2,
+  ChevronDown,
   ChevronLeft,
   CircleAlert,
   Eye,
@@ -53,9 +53,9 @@ import {
   LOGIN_PATTERN,
   MAX_PASSWORD,
   MIN_PASSWORD,
-  REGIONS,
   regionLabel,
 } from './register-constants';
+import { RegionSheet } from './RegionSheet';
 
 type Errors = Partial<Record<ApplicationField, string>>;
 
@@ -146,6 +146,7 @@ export function RegisterScreen() {
   const [storeName, setStoreName] = useState('');
   const [kind, setKind] = useState<BusinessKind | null>(null);
   const [city, setCity] = useState(DEFAULT_REGION);
+  const [regionOpen, setRegionOpen] = useState(false);
   const [address, setAddress] = useState('');
   const [inn, setInn] = useState('');
   const [fullName, setFullName] = useState('');
@@ -375,23 +376,18 @@ export function RegisterScreen() {
             </Field>
 
             <Field label={t('register.fields.city')}>
-              <View className="flex-row items-center gap-2.5">
+              <Pressable
+                onPress={() => setRegionOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('register.fields.city')}: ${regionLabel(city, i18n.language)}`}
+                className="h-14 flex-row items-center gap-2.5 px-4 rounded-2xl bg-sunken active:opacity-80"
+              >
                 <MapPin size={20} color={colors.muted} strokeWidth={2} />
-                <View className="flex-1">
-                  <Select
-                    selectedValue={city}
-                    onValueChange={(v) => {
-                      setCity(v);
-                      touch('city');
-                    }}
-                    size="md"
-                  >
-                    {REGIONS.map((r) => (
-                      <Select.Item key={r.code} label={regionLabel(r.code, i18n.language)} value={r.code} />
-                    ))}
-                  </Select>
-                </View>
-              </View>
+                <Text className="flex-1 font-onest-medium text-base text-ink" numberOfLines={1}>
+                  {regionLabel(city, i18n.language)}
+                </Text>
+                <ChevronDown size={20} color={colors.muted} strokeWidth={2} />
+              </Pressable>
             </Field>
 
             <Field label={t('register.fields.address')} error={errors.address}>
@@ -594,6 +590,16 @@ export function RegisterScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <RegionSheet
+        isOpen={regionOpen}
+        onClose={() => setRegionOpen(false)}
+        selected={city}
+        onSelect={(code) => {
+          setCity(code);
+          touch('city');
+        }}
+      />
     </SafeAreaView>
   );
 }
