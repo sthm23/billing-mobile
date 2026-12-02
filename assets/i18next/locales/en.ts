@@ -436,6 +436,95 @@ const en = {
       "done": "Warehouse added"
     }
   },
+  "adminApplications": {
+    "title": "Applications",
+    "subtitle": "Waiting for a decision: {{count}}",
+    "pendingBadge": "Waiting for a decision: {{count}}",
+    "search": "Store, owner, phone or number A-1042",
+    "filter": {
+      "PENDING": "Under review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "all": "All"
+    },
+    "status": {
+      "PENDING": "Under review",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected"
+    },
+    "phoneVerified": "Phone confirmed",
+    "phoneNotVerified": "Phone not confirmed",
+    "phoneWaiting": "Waiting for the contact in the bot",
+    "botLinked": "Bot opened",
+    "botNotLinked": "Bot not opened",
+    "emptyTitle": "No applications yet",
+    "emptyText": "Applications of new stores sent from the sign-in screen will appear here",
+    "queueEmptyTitle": "The queue is empty",
+    "queueEmptyText": "Every application has been handled. New ones appear here and in the Telegram group.",
+    "approved": "Application {{number}} approved, the store was created",
+    "card": {
+      "title": "Application {{number}}",
+      "notFound": "Application not found",
+      "store": "Store",
+      "owner": "Owner",
+      "loginTaken": "This login is taken — enter another one when approving",
+      "rejection": "Reason for rejection",
+      "fixFields": "To fix",
+      "rejectedHint": "The applicant can fix the application and send it again",
+      "approved": "Application approved",
+      "decidedAt": "Decided",
+      "outcome": {
+        "CREATED": "A new owner profile was created",
+        "UPGRADED_CUSTOMER": "The customer with this number became the owner, the customer history is kept"
+      },
+      "openStore": "Open the store",
+      "approve": "Approve",
+      "reject": "Reject"
+    },
+    "account": {
+      "NEW": "This number is not in the system — a new owner profile will be created.",
+      "CUSTOMER": "The number exists as a customer ({{orders}} orders). The customer becomes the owner, the history is kept.",
+      "CUSTOMER_UNVERIFIED": "The number exists as a customer ({{orders}} orders). It can be approved once the number is confirmed in the Telegram bot.",
+      "CUSTOMER_WITH_LOGIN": "This number belongs to an account with its own login. It cannot be approved — ask for another number.",
+      "STAFF": "This number belongs to an employee of the store «{{store}}» ({{role}}). It cannot be approved — ask for another number or change the number of the old profile.",
+      "ADMIN": "This number belongs to a platform administrator. It cannot be approved."
+    },
+    "block": {
+      "NOT_PENDING": "The application has already been handled",
+      "ADMIN": "The number belongs to a platform administrator",
+      "STAFF": "The number belongs to a store employee — another number is needed",
+      "HAS_LOGIN": "The number belongs to an account with its own login — another number is needed",
+      "PHONE_NOT_VERIFIED": "The customer's number is not confirmed in the Telegram bot yet"
+    },
+    "approve": {
+      "title": "Approve the application",
+      "loginHint": "Login in the application: {{login}}. Leave empty to keep it.",
+      "loginTakenHint": "The login «{{login}}» is taken — enter another one.",
+      "loginRequired": "Enter another login — the one in the application is taken",
+      "ownerHint": "The owner is the applicant: name, phone and password come from the application. The applicant gets a Telegram message.",
+      "submit": "Approve and create the store",
+      "submitting": "Creating the store…"
+    },
+    "reject": {
+      "title": "Reject the application",
+      "reason": "Reason",
+      "reasonPlaceholder": "For example: wrong tax ID, enter the store address",
+      "reasonHint": "The applicant sees the reason in the app and in Telegram",
+      "fields": "What to fix · optional",
+      "submit": "Reject",
+      "done": "Application rejected, the applicant was messaged"
+    },
+    "notice": {
+      "NO_CHAT": "The decision is saved, but the applicant never opened the bot — tell them yourself (by phone)",
+      "FAILED": "The decision is saved, but the Telegram message was not delivered — tell the applicant by phone"
+    },
+    "errors": {
+      "notPending": "The application has already been handled — refresh the list",
+      "rejectFailed": "Could not reject the application. Try again.",
+      "approveFailed": "Could not approve the application. Try again.",
+      "loginTaken": "The login is taken — enter another one"
+    }
+  },
   "adminShops": {
     "title": "Stores",
     "entrySubtitle": "Stores: {{count}}",

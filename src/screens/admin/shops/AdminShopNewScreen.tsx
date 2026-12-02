@@ -1,5 +1,5 @@
 import { attributeHasName, attributeLabel, attributeTitle } from '@/libs/attribute';
-import { Button, Chip, IconButton, Input, InputField, Pressable, Switch, Text, toast } from '@/components/base';
+import { Button, Chip, IconButton, Input, InputField, Pressable, Spinner, Switch, Text, toast } from '@/components/base';
 import { SafeAreaView } from '@/components/base/SafeAreaView';
 import { EmptyState } from '@/components/common';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,14 +16,22 @@ import {
   type NewStoreAttribute,
   type StoreMode,
 } from '@/services/admin-store';
-import { formatNationalPhone, PHONE_DIGITS, PHONE_PREFIX } from '@/screens/profile/staff/staff-format';
+import { formatNationalPhone, formatPhone, PHONE_DIGITS, PHONE_PREFIX } from '@/screens/profile/staff/staff-format';
+import { regionLabel } from '@/screens/register/register-constants';
+import {
+  APPROVAL_ERROR,
+  approvalErrorInfo,
+  useAdminApplication,
+  useApproveApplication,
+} from '@/services/admin-store-application';
 import { isAxiosError } from 'axios';
 import { router } from 'expo-router';
-import { ChevronLeft, CircleAlert, Eye, EyeOff, Gift, Info, Plus, ShieldX, X } from 'lucide-react-native';
-import { useMemo, useState, type ReactNode } from 'react';
+import { ChevronLeft, CircleAlert, Eye, EyeOff, Gift, Info, Plus, ShieldX, WifiOff, X } from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { applicantNoticeMessage, applicationNo } from './application-format';
 import { AttributeSheet, BrandSheet } from './NewShopSheets';
 
 /** Same rules as the backend DTO (POST /admin/stores) */
@@ -78,8 +86,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * one store), catalog (brands, attributes), modes. One request — POST
  * /admin/stores creates everything in a transaction; the store starts on a
  * one-month trial (backend).
+ *
+ * With `applicationId` (approving a store application, docs/store-registration/PLAN.md) the form
+ * is filled from the application, the owner is the applicant (shown read-only; only the login
+ * may be changed) and the submit is POST /admin/store-applications/:id/approve.
  */
-export function AdminShopNewScreen() {
+export function AdminShopNewScreen({ applicationId }: { applicationId?: string }) {
   const { t, i18n } = useTranslation();
   const colors = useTheme();
   const insets = useSafeAreaInsets();
@@ -90,6 +102,11 @@ export function AdminShopNewScreen() {
   const brandsCatalog = useAllBrands(admin);
   const attributesCatalog = useAllAttributes(admin);
   const create = useCreateAdminStore();
+  const approve = useApproveApplication();
+  const applicationQuery = useAdminApplication(applicationId, admin && !!applicationId);
+  const application = applicationQuery.data;
+  const approving = !!applicationId;
+  const saving = approving ? approve.isPending : create.isPending;
 
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -110,8 +127,26 @@ export function AdminShopNewScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const required = [name, categoryId, warehouseName, fullName, phone, login, password];
+  // The application fills the store fields once; the owner comes from the application itself
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (!application || prefilled.current) return;
+    prefilled.current = true;
+    setName(application.storeName);
+    setAddress([regionLabel(application.city, i18n.language), application.address].filter(Boolean).join(', '));
+    setInn(application.inn ?? '');
+    setNote(application.comment ?? '');
+    // «Аренда» in the application → a rental store, anything else sells
+    setModes(application.businessKind === 'RENTAL' ? { sale: false, rent: true } : { sale: true, rent: false });
+  }, [application, i18n.language]);
+
+  // A taken login must be replaced; otherwise the field is an optional override
+  const loginOverrideNeeded = approving && !!application?.loginTaken;
+  const required = approving
+    ? [name, categoryId, warehouseName, ...(loginOverrideNeeded ? [login] : [])]
+    : [name, categoryId, warehouseName, fullName, phone, login, password];
   const isFilled = required.every((v) => typeof v === 'string' && v.trim().length > 0);
+  const canSubmit = approving ? isFilled && !!application?.canApprove : isFilled;
 
   const category = useMemo(
     () => categories.data?.find((c) => c.id === categoryId),
@@ -123,6 +158,14 @@ export function AdminShopNewScreen() {
     if (!name.trim()) e.name = t('adminShopNew.errors.name');
     if (inn.trim() && inn.replace(/\D/g, '').length !== INN_DIGITS) e.inn = t('adminShopNew.errors.inn');
     if (!warehouseName.trim()) e.warehouseName = t('adminShopNew.errors.warehouse');
+    if (approving) {
+      // Owner data is the applicant's; only an own login is checked
+      if ((loginOverrideNeeded || login.trim()) && !LOGIN_PATTERN.test(login.trim())) {
+        e.login = t('adminShopNew.errors.login');
+      }
+
+      return e;
+    }
     if (!fullName.trim()) e.fullName = t('adminShopNew.errors.fullName');
     if (phone.length !== PHONE_DIGITS) e.phone = t('adminShopNew.errors.phone');
     if (!LOGIN_PATTERN.test(login.trim())) e.login = t('adminShopNew.errors.login');
@@ -131,11 +174,51 @@ export function AdminShopNewScreen() {
     return e;
   };
 
+  const submitApproval = (id: string, categoryId: string) => {
+    approve.mutate(
+      {
+        id,
+        name: name.trim(),
+        categoryId,
+        address: address.trim() || undefined,
+        inn: inn.replace(/\D/g, '') || undefined,
+        note: note.trim() || undefined,
+        warehouseName: warehouseName.trim(),
+        brandNames,
+        attributeIds,
+        newAttributes,
+        salesEnabled: modes.sale,
+        rentalEnabled: modes.rent,
+        login: login.trim() || undefined,
+      },
+      {
+        onSuccess: (decision) => {
+          const warning = applicantNoticeMessage(decision.applicantNotice, t);
+          toast.show(warning ?? t('adminApplications.approved', { number: applicationNo(decision.number) }), warning ? 'error' : 'success');
+          // Back to the list of applications (this form and the card are on top of it)
+          router.dismissTo('/(tabs)/(profile)/shops');
+        },
+        onError: (err) => {
+          const { code, reason } = approvalErrorInfo(err);
+          if (code === APPROVAL_ERROR.LOGIN_TAKEN) setServerError(t('adminApplications.errors.loginTaken'));
+          else if (code === APPROVAL_ERROR.NOT_PENDING) setServerError(t('adminApplications.errors.notPending'));
+          else if (code === APPROVAL_ERROR.ACCOUNT_NOT_ELIGIBLE) {
+            setServerError(t(`adminApplications.block.${reason ?? 'STAFF'}`));
+          } else setServerError(getApiErrorMessage(err, t('adminApplications.errors.approveFailed')));
+        },
+      },
+    );
+  };
+
   const submit = () => {
     setServerError(null);
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length || !categoryId) return;
+    if (applicationId) {
+      submitApproval(applicationId, categoryId);
+      return;
+    }
 
     create.mutate(
       {
@@ -197,8 +280,16 @@ export function AdminShopNewScreen() {
     <View className="flex-row items-center gap-2.5 px-4 pt-2 pb-3">
       <IconButton icon={ChevronLeft} accessibilityLabel={t('common.back')} onPress={() => router.back()} />
       <View className="flex-1 min-w-0">
-        <Text className="type-heading text-ink" accessibilityRole="header">{t('adminShopNew.title')}</Text>
-        <Text className="font-onest text-[13px] text-muted">{t('adminShopNew.subtitle')}</Text>
+        <Text className="type-heading text-ink" accessibilityRole="header">
+          {approving ? t('adminApplications.approve.title') : t('adminShopNew.title')}
+        </Text>
+        <Text className="font-onest text-[13px] text-muted" numberOfLines={1}>
+          {approving
+            ? application
+              ? `${applicationNo(application.number)} · ${application.storeName}`
+              : t('adminShops.loading')
+            : t('adminShopNew.subtitle')}
+        </Text>
       </View>
     </View>
   );
@@ -212,7 +303,24 @@ export function AdminShopNewScreen() {
     );
   }
 
-  const ownerLabel = fullName.trim() || '…';
+  if (approving && !application) {
+    return (
+      <SafeAreaView edges={['top']} className="flex-1 bg-bg">
+        {header}
+        {applicationQuery.isLoading ? (
+          <View className="flex-1 items-center justify-center" accessibilityLabel={t('adminShops.loading')}>
+            <Spinner color={colors.ink} />
+          </View>
+        ) : (
+          <EmptyState icon={WifiOff} message={t('adminShops.errorTitle')} description={t('adminShops.errorText')}>
+            <Button onPress={() => void applicationQuery.refetch()}>{t('adminShops.retry')}</Button>
+          </EmptyState>
+        )}
+      </SafeAreaView>
+    );
+  }
+
+  const ownerLabel = (approving ? application?.ownerFullName : fullName.trim()) || '…';
   const summary = isFilled
     ? t('adminShopNew.summary', {
         name: name.trim(),
@@ -310,7 +418,42 @@ export function AdminShopNewScreen() {
             </Field>
           </Section>
 
-          {/* Owner — always new: one owner, one store */}
+          {/* Approving an application: the owner is the applicant, only the login may be changed */}
+          {approving && application ? (
+            <Section title={t('adminShopNew.ownerSection')}>
+              <View className="gap-1">
+                <Text className="font-onest-bold text-base text-ink">{application.ownerFullName}</Text>
+                <Text className="font-onest text-sm text-soft">{formatPhone(application.ownerPhone)}</Text>
+              </View>
+              <Field
+                label={t('adminShopNew.login')}
+                error={errors.login}
+                hint={
+                  application.loginTaken
+                    ? t('adminApplications.approve.loginTakenHint', { login: application.login })
+                    : t('adminApplications.approve.loginHint', { login: application.login })
+                }
+              >
+                <Input size="lg" invalid={!!errors.login || application.loginTaken}>
+                  <InputField
+                    value={login}
+                    onChangeText={setLogin}
+                    placeholder={application.loginTaken ? t('adminShopNew.loginPlaceholder') : application.login}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={40}
+                    accessibilityLabel={t('adminShopNew.login')}
+                  />
+                </Input>
+              </Field>
+              <View className="flex-row items-center gap-2.5 bg-sunken rounded-2xl px-3.5 py-3">
+                <Info size={16} color={colors.soft} strokeWidth={2} />
+                <Text className="flex-1 font-onest text-[13px] leading-[18px] text-soft">
+                  {t('adminApplications.approve.ownerHint')}
+                </Text>
+              </View>
+            </Section>
+          ) : (
           <Section title={t('adminShopNew.ownerSection')}>
             <Field label={t('adminShopNew.fullName')} error={errors.fullName}>
               <Input size="lg" invalid={!!errors.fullName}>
@@ -383,6 +526,7 @@ export function AdminShopNewScreen() {
               <Text className="flex-1 font-onest text-[13px] leading-[18px] text-soft">{t('adminShopNew.ownerHint')}</Text>
             </View>
           </Section>
+          )}
 
           {/* Catalog */}
           <Section title={t('adminShopNew.catalogSection')}>
@@ -493,18 +637,32 @@ export function AdminShopNewScreen() {
                 <Text className="flex-1 font-onest-semibold text-[13px] leading-[18px] text-err-fg">{serverError}</Text>
               </View>
             ) : null}
-            {!isFilled ? (
-              <Text className="font-onest text-xs text-muted text-center">{t('adminShopNew.fillHint')}</Text>
+            {approving && application && !application.canApprove ? (
+              <Text className="font-onest text-xs text-err-fg text-center">
+                {t(`adminApplications.block.${application.blockReason ?? 'NOT_PENDING'}`)}
+              </Text>
+            ) : !isFilled ? (
+              <Text className="font-onest text-xs text-muted text-center">
+                {approving && loginOverrideNeeded && name.trim() && categoryId
+                  ? t('adminApplications.approve.loginRequired')
+                  : t('adminShopNew.fillHint')}
+              </Text>
             ) : null}
             <Button
               variant="accent"
               size="lg"
               full
-              disabled={!isFilled}
-              loading={create.isPending}
+              disabled={!canSubmit}
+              loading={saving}
               onPress={submit}
             >
-              {create.isPending ? t('adminShopNew.creating') : t('adminShopNew.submit')}
+              {approving
+                ? saving
+                  ? t('adminApplications.approve.submitting')
+                  : t('adminApplications.approve.submit')
+                : saving
+                  ? t('adminShopNew.creating')
+                  : t('adminShopNew.submit')}
             </Button>
           </View>
         </ScrollView>

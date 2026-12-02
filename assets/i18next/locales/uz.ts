@@ -436,6 +436,95 @@ const uz = {
       "done": "Ombor qoʻshildi"
     }
   },
+  "adminApplications": {
+    "title": "Arizalar",
+    "subtitle": "Qaror kutmoqda: {{count}}",
+    "pendingBadge": "Qaror kutmoqda: {{count}}",
+    "search": "Doʻkon, egasi, telefon yoki A-1042 raqami",
+    "filter": {
+      "PENDING": "Koʻrib chiqilmoqda",
+      "APPROVED": "Tasdiqlangan",
+      "REJECTED": "Rad etilgan",
+      "all": "Hammasi"
+    },
+    "status": {
+      "PENDING": "Koʻrib chiqilmoqda",
+      "APPROVED": "Tasdiqlangan",
+      "REJECTED": "Rad etilgan"
+    },
+    "phoneVerified": "Telefon tasdiqlangan",
+    "phoneNotVerified": "Telefon tasdiqlanmagan",
+    "phoneWaiting": "Botda kontakt kutilmoqda",
+    "botLinked": "Bot ochilgan",
+    "botNotLinked": "Bot ochilmagan",
+    "emptyTitle": "Hozircha arizalar yoʻq",
+    "emptyText": "Bu yerda kirish ekranidan yuborilgan yangi doʻkon arizalari paydo boʻladi",
+    "queueEmptyTitle": "Navbat boʻsh",
+    "queueEmptyText": "Barcha arizalar koʻrib chiqilgan. Yangilari shu yerda va Telegram guruhida chiqadi.",
+    "approved": "{{number}}-ariza tasdiqlandi, doʻkon yaratildi",
+    "card": {
+      "title": "Ariza {{number}}",
+      "notFound": "Ariza topilmadi",
+      "store": "Doʻkon",
+      "owner": "Egasi",
+      "loginTaken": "Bu login band — tasdiqlashda boshqasini kiriting",
+      "rejection": "Rad etish sababi",
+      "fixFields": "Tuzatish kerak",
+      "rejectedHint": "Ariza beruvchi arizani tuzatib, qayta yuborishi mumkin",
+      "approved": "Ariza tasdiqlandi",
+      "decidedAt": "Qaror qabul qilingan",
+      "outcome": {
+        "CREATED": "Egasining yangi profili yaratildi",
+        "UPGRADED_CUSTOMER": "Bu raqamdagi mijoz doʻkon egasi boʻldi, mijoz tarixi saqlandi"
+      },
+      "openStore": "Doʻkonni ochish",
+      "approve": "Tasdiqlash",
+      "reject": "Rad etish"
+    },
+    "account": {
+      "NEW": "Bu raqam tizimda yoʻq — egasining yangi profili yaratiladi.",
+      "CUSTOMER": "Raqam mijoz sifatida bor ({{orders}} ta buyurtma). Mijoz doʻkon egasi boʻladi, tarixi saqlanadi.",
+      "CUSTOMER_UNVERIFIED": "Raqam mijoz sifatida bor ({{orders}} ta buyurtma). Telegram botda raqam tasdiqlangandan keyin tasdiqlash mumkin.",
+      "CUSTOMER_WITH_LOGIN": "Bu raqam oʻz loginiga ega akkauntniki. Tasdiqlab boʻlmaydi — boshqa raqam soʻrang.",
+      "STAFF": "Bu raqam «{{store}}» doʻkonining xodimiga ({{role}}) tegishli. Tasdiqlab boʻlmaydi — boshqa raqam soʻrang yoki eski profil raqamini oʻzgartiring.",
+      "ADMIN": "Bu raqam platforma administratoriga tegishli. Tasdiqlab boʻlmaydi."
+    },
+    "block": {
+      "NOT_PENDING": "Ariza allaqachon koʻrib chiqilgan",
+      "ADMIN": "Raqam platforma administratoriga tegishli",
+      "STAFF": "Raqam doʻkon xodimiga tegishli — boshqa raqam kerak",
+      "HAS_LOGIN": "Raqam oʻz loginiga ega akkauntga tegishli — boshqa raqam kerak",
+      "PHONE_NOT_VERIFIED": "Mijoz raqami Telegram botda hali tasdiqlanmagan"
+    },
+    "approve": {
+      "title": "Arizani tasdiqlash",
+      "loginHint": "Arizadagi login: {{login}}. Oʻzgartirmaslik uchun boʻsh qoldiring.",
+      "loginTakenHint": "«{{login}}» logini band — boshqasini kiriting.",
+      "loginRequired": "Boshqa login kiriting — arizadagisi band",
+      "ownerHint": "Egasi — ariza beruvchi: ism, raqam va parol arizadan olinadi. Ariza beruvchiga Telegramda xabar boradi.",
+      "submit": "Tasdiqlash va doʻkon yaratish",
+      "submitting": "Doʻkon yaratilmoqda…"
+    },
+    "reject": {
+      "title": "Arizani rad etish",
+      "reason": "Sabab",
+      "reasonPlaceholder": "Masalan: STIR notoʻgʻri, doʻkon manzilini kiriting",
+      "reasonHint": "Ariza beruvchi sababni ilovada va Telegramda koʻradi",
+      "fields": "Nimani tuzatish kerak · majburiy emas",
+      "submit": "Rad etish",
+      "done": "Ariza rad etildi, ariza beruvchiga xabar yuborildi"
+    },
+    "notice": {
+      "NO_CHAT": "Qaror saqlandi, lekin ariza beruvchi botni ochmagan — unga oʻzingiz (telefon orqali) xabar bering",
+      "FAILED": "Qaror saqlandi, lekin Telegramga xabar yetib bormadi — ariza beruvchiga telefon orqali xabar bering"
+    },
+    "errors": {
+      "notPending": "Ariza allaqachon koʻrib chiqilgan — roʻyxatni yangilang",
+      "rejectFailed": "Arizani rad etib boʻlmadi. Qayta urinib koʻring.",
+      "approveFailed": "Arizani tasdiqlab boʻlmadi. Qayta urinib koʻring.",
+      "loginTaken": "Login band — boshqasini kiriting"
+    }
+  },
   "adminShops": {
     "title": "Doʻkonlar",
     "entrySubtitle": "Doʻkonlar: {{count}}",
